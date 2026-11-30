@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/client";
 import { simpanPengguna } from "../actions";
 import { BatalLink, EditLink } from "../shared";
+import { formatNomor } from "@/lib/wa";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   await requireUser(["ADMIN"]);
@@ -25,6 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <div className="sm:col-span-2"><label className="lbl">Nama Lengkap *</label><input name="nama" className="input" defaultValue={e?.nama} required /></div>
           <div><label className="lbl">NIP</label><input name="nip" className="input" defaultValue={e?.nip ?? ""} /></div>
           <div><label className="lbl">Email</label><input type="email" name="email" className="input" defaultValue={e?.email ?? ""} /></div>
+          <div><label className="lbl">No. WhatsApp</label><input type="tel" inputMode="tel" name="noHp" className="input" defaultValue={formatNomor(e?.noHp)} placeholder="08xxxxxxxxxx" /></div>
           <div>
             <label className="lbl">Role *</label>
             <select name="role" className="input" defaultValue={e?.role ?? "STAF"}>
@@ -52,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       </ActionForm>
       <div className="card overflow-x-auto p-0">
         <table className="tbl tbl-cards">
-          <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Jabatan</th><th>Unit</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Jabatan</th><th>Unit</th><th>No. WA</th><th>Status</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={r.aktif ? "" : "text-slate-400"}>
@@ -61,6 +63,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 <td data-label="Role">{ROLE_LABEL[r.role]}</td>
                 <td data-label="Jabatan">{r.jabatan?.nama ?? "-"}</td>
                 <td data-label="Unit">{r.unit?.nama ?? "-"}</td>
+                <td data-label="No. WA" className="whitespace-nowrap">{r.noHp ? formatNomor(r.noHp) : <span className="text-amber-600">belum diisi</span>}</td>
                 <td data-label="Status">{r.aktif ? "Aktif" : "Nonaktif"}</td>
                 <td className="td-actions text-right"><EditLink id={r.id} /></td>
               </tr>

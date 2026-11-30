@@ -8,6 +8,8 @@ import { audit } from "@/lib/audit";
 import { canViewSuratMasuk, kandidatTujuanDisposisi } from "@/lib/akses";
 import { parseDate, str, strOrNull } from "@/lib/format";
 import type { FormState } from "@/components/client";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { baseUrl } from "@/lib/url";
 
 export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -57,10 +59,24 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
       await tx.disposisi.update({ where: { id: induk.id }, data: { status: "DIPROSES" } });
     }
   });
-  await audit(user.id, "DISPOSISI", "SuratMasuk", suratMasukId, { kepadaIds, instruksi, batasWaktu: batasWaktu?.toISOString() ?? null });
+  await audit(user.id, "DISPOSISI", "SuratMasuk", suratMasukId, { kepadaIds, instruksi, catatan, batasWaktu: batasWaktu?.toISOString() ?? null });
   revalidatePath(`/surat-masuk/${suratMasukId}`);
   revalidatePath("/disposisi");
-  return { ok: `Disposisi dikirim ke ${kepadaIds.length} penerima.` };
+
+  // Siapkan pesan WhatsApp untuk tiap penerima (dikirim manual oleh pengirim disposisi)
+  const [surat, penerima, url] = await Promise.all([
+    prisma.suratMasuk.findUnique({ where: { id: suratMasukId } }),
+    prisma.user.findMany({ where: { id: { in: kepadaIds } }, orderBy: { nama: "asc" } }),
+    baseUrl(),
+  ]);
+  const wa = surat
+    ? penerima.map((k) => ({
+        label: `Kirim WA ke ${k.nama}`,
+        adaNomor: !!normalisasiNomor(k.noHp),
+        href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}` })),
+      }))
+    : [];
+  return { ok: `Disposisi dikirim ke ${kepadaIds.length} penerima.`, wa };
 }
 
 export async function tanggapiDisposisi(_: FormState, fd: FormData): Promise<FormState> {
@@ -69,7 +85,7 @@ export async function tanggapiDisposisi(_: FormState, fd: FormData): Promise<For
   const status = str(fd.get("status")) as StatusDisposisi;
   const tanggapan = strOrNull(fd.get("tanggapan"));
   if (!["DIPROSES", "SELESAI"].includes(status)) return { error: "Status tidak valid." };
-  const d = await prisma.disposisi.findUnique({ where: { id } });
+  const d = await prisma.disposisi.findUnique({ where: { id }, include: { dari: true, suratMasuk: true } });
   if (!d || d.kepadaId !== user.id) return { error: "Disposisi tidak ditemukan." };
 
   await prisma.disposisi.update({
@@ -91,5 +107,16 @@ export async function tanggapiDisposisi(_: FormState, fd: FormData): Promise<For
   await audit(user.id, "TANGGAPI_DISPOSISI", "Disposisi", id, { status, tanggapan });
   revalidatePath(`/surat-masuk/${d.suratMasukId}`);
   revalidatePath("/disposisi");
-  return { ok: "Tanggapan tersimpan." };
+  if (status !== "SELESAI") return { ok: "Tanggapan tersimpan." };
+  const url = `${await baseUrl()}/surat-masuk/${d.suratMasukId}`;
+  return {
+    ok: "Disposisi ditandai selesai.",
+    wa: [
+      {
+        label: `Laporkan ke ${d.dari.nama}`,
+        adaNomor: !!normalisasiNomor(d.dari.noHp),
+        href: waLink(d.dari.noHp, pesanSelesai({ kepada: d.dari.nama, dari: user.name, surat: d.suratMasuk, d: { ...d, tanggapan }, url })),
+      },
+    ],
+  };
 }

@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { str, strOrNull } from "@/lib/format";
 import type { FormState } from "@/components/client";
+import { normalisasiNomor } from "@/lib/wa";
 
 function pesanUnik(e: unknown) {
   const code = (e as { code?: string })?.code;
@@ -80,12 +81,14 @@ export async function simpanPengguna(_: FormState, fd: FormData): Promise<FormSt
     nama: str(fd.get("nama")),
     nip: strOrNull(fd.get("nip")),
     email: strOrNull(fd.get("email")),
+    noHp: normalisasiNomor(str(fd.get("noHp"))),
     role: ROLES.includes(role) ? role : "STAF",
     unitId: strOrNull(fd.get("unitId")),
     jabatanId: strOrNull(fd.get("jabatanId")),
     aktif: fd.get("aktif") === "on",
   };
   if (!data.username || !data.nama) return { error: "Username dan nama wajib diisi." };
+  if (str(fd.get("noHp")) && !data.noHp) return { error: "Nomor WhatsApp tidak valid. Contoh: 081234567890." };
   if (!/^[a-z0-9._-]{3,}$/.test(data.username)) return { error: "Username minimal 3 karakter (huruf kecil, angka, titik, strip)." };
   if (!id && password.length < 8) return { error: "Password minimal 8 karakter." };
   if (id && password && password.length < 8) return { error: "Password minimal 8 karakter." };

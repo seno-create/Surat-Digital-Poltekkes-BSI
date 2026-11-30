@@ -7,7 +7,7 @@ Aplikasi web pengelolaan **surat masuk, disposisi berjenjang, dan surat keluar**
 | Modul | Isi |
 |---|---|
 | **Surat Masuk** | Pencatatan agenda dengan nomor agenda otomatis per tahun (`0001/SM/2026`), pengirim, perihal, sifat, klasifikasi, unggah scan ke Google Drive, pencarian & filter (teks, sifat, status, rentang tanggal). |
-| **Disposisi** | Berjenjang: TU → Pimpinan → Kepala Unit → Staf. Pilihan instruksi baku + instruksi bebas, batas waktu, status (belum dibaca/dibaca/diproses/selesai), tanggapan, riwayat berbentuk pohon, penanda lewat batas waktu, **cetak lembar disposisi**. Surat otomatis berstatus *Selesai* saat semua disposisi ujung selesai. |
+| **Disposisi** | Berjenjang: TU → Pimpinan → Kepala Unit → Staf. Pilihan instruksi baku + instruksi bebas, batas waktu, status (belum dibaca/dibaca/diproses/selesai), tanggapan, riwayat berbentuk pohon, penanda lewat batas waktu, **cetak lembar disposisi**. Surat otomatis berstatus *Selesai* saat semua disposisi ujung selesai. **Catatan pimpinan** tampil di aplikasi, lembar cetak, dan pesan WA. **Kirim WhatsApp manual**: setelah disposisi disimpan muncul tombol WA untuk tiap penerima (pesan terisi otomatis lewat wa.me), dan penerima bisa melaporkan selesai ke pemberi disposisi lewat WA. Nomor WA diisi di Master Pengguna atau Profil. |
 | **Surat Keluar** | Konsep dari template (placeholder `{{perihal}}`, `{{tanggal}}`, dll.), ajukan ke verifikator (pimpinan/kepala unit), setujui/revisi/tolak, **nomor surat otomatis** saat disetujui menurut klasifikasi & unit (format bisa diatur), tracking riwayat, pratinjau/cetak dengan kop, unggah scan bertanda tangan, tandai terkirim. |
 | **Arsip** | Pencarian gabungan surat masuk & keluar per tahun/klasifikasi, tautan langsung ke file. |
 | **Laporan** | Empat jenis: **Ringkasan** (rekap per bulan surat masuk, keluar, dan disposisi), **Surat Masuk**, **Surat Keluar**, dan **Disposisi** (kinerja tindak lanjut per penerima, keterlambatan, rata-rata waktu selesai). Periode cepat (bulan ini, bulan lalu, triwulan, semester, tahun) atau tanggal bebas, filter sifat/status/klasifikasi, **cetak** dengan kop berlogo, **export Excel** dan **PDF** berlogo. |
@@ -134,6 +134,10 @@ Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan 
 - **Form & tombol**: kelas `.input` dan `.btn-*` sudah setinggi ±44px dan berhuruf 16px di HP (mencegah zoom otomatis di iPhone). Bungkus tombol aksi dengan kelas `actions` agar melebar penuh di HP.
 - **Cetak**: halaman cetak menyesuaikan lebar HP, tetapi hasil cetak/PDF tetap ukuran A4.
 - Uji minimal di lebar 360px: tidak boleh ada geser ke samping.
+
+## WhatsApp
+
+Saat ini pengiriman WA manual dan gratis (tautan `wa.me`). Isi pesan dibuat di `src/lib/wa.ts` (`pesanDisposisi`, `pesanSelesai`). Untuk pengiriman otomatis lewat gateway (mis. Fonnte), tambahkan fungsi kirim di file yang sama dan panggil dari `src/app/(app)/disposisi/actions.ts`.
 
 ## Logo
 

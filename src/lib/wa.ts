@@ -1,0 +1,76 @@
+/**
+ * Notifikasi WhatsApp.
+ *
+ * Saat ini memakai cara manual (gratis): aplikasi membuat tautan wa.me berisi
+ * pesan yang sudah terisi, lalu pengguna menekan "Kirim" di WhatsApp.
+ *
+ * Untuk pengiriman otomatis lewat gateway (mis. Fonnte), tambahkan fungsi
+ * `kirimOtomatis(nomor, pesan)` di file ini dan panggil dari server action
+ * (buatDisposisi / tanggapiDisposisi) bila env WA_GATEWAY diisi. Isi pesan tetap
+ * memakai `pesanDisposisi` dan `pesanSelesai` di bawah, jadi tidak perlu diubah.
+ */
+import { label, tgl } from "./format";
+
+/** "0812-3456-789" / "+62 812..." / "62812..." -> "62812..." ; null bila tidak valid. */
+export function normalisasiNomor(v: string | null | undefined): string | null {
+  if (!v) return null;
+  let n = v.replace(/[^\d+]/g, "");
+  if (n.startsWith("+")) n = n.slice(1);
+  if (n.startsWith("0")) n = "62" + n.slice(1);
+  else if (n.startsWith("8")) n = "62" + n;
+  return /^\d{9,15}$/.test(n) ? n : null;
+}
+
+/** Tampilan ramah: 6281234567890 -> 0812-3456-7890 */
+export function formatNomor(n: string | null | undefined) {
+  if (!n) return "";
+  const lokal = n.startsWith("62") ? "0" + n.slice(2) : n;
+  return lokal.replace(/^(\d{4})(\d{4})(\d+)$/, "$1-$2-$3");
+}
+
+/** Tautan wa.me. Tanpa nomor, WhatsApp akan meminta memilih kontak. */
+export function waLink(nomor: string | null | undefined, pesan: string) {
+  const n = normalisasiNomor(nomor);
+  return `https://wa.me/${n ?? ""}?text=${encodeURIComponent(pesan)}`;
+}
+
+type SuratRingkas = { nomorAgenda: string; nomorSurat: string; pengirim: string; perihal: string; sifat: string };
+type DisposisiRingkas = { instruksi: string; catatan: string | null; batasWaktu: Date | null; tanggapan?: string | null };
+
+export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string }) {
+  const baris = [
+    `*DISPOSISI SURAT*`,
+    `Yth. ${p.kepada}`,
+    ``,
+    `No. Agenda : ${p.surat.nomorAgenda}`,
+    `No. Surat  : ${p.surat.nomorSurat}`,
+    `Asal Surat : ${p.surat.pengirim}`,
+    `Perihal    : *${p.surat.perihal}*`,
+    `Sifat      : ${label(p.surat.sifat)}`,
+    ``,
+    `*Instruksi:* ${p.d.instruksi}`,
+    ...(p.d.catatan ? [`*Catatan:* ${p.d.catatan}`] : []),
+    ...(p.d.batasWaktu ? [`*Batas waktu:* ${tgl(p.d.batasWaktu)}`] : []),
+    ``,
+    `Dari: ${p.dari}`,
+    `Lihat & tindak lanjuti: ${p.url}`,
+  ];
+  return baris.join("\n");
+}
+
+export function pesanSelesai(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string }) {
+  const baris = [
+    `*LAPORAN TINDAK LANJUT DISPOSISI*`,
+    `Yth. ${p.kepada}`,
+    ``,
+    `Disposisi untuk surat berikut sudah *selesai* ditindaklanjuti:`,
+    `No. Agenda : ${p.surat.nomorAgenda}`,
+    `Perihal    : *${p.surat.perihal}*`,
+    `Instruksi  : ${p.d.instruksi}`,
+    ...(p.d.tanggapan ? [``, `*Tanggapan:* ${p.d.tanggapan}`] : []),
+    ``,
+    `Dari: ${p.dari}`,
+    `Detail: ${p.url}`,
+  ];
+  return baris.join("\n");
+}

@@ -59,7 +59,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <div key={d.id} className="mb-2">
                   <b>{d.kepada.jabatan?.nama ?? d.kepada.nama}</b> ({d.kepada.nama})
                   <div className="text-[12px]">dari {d.dari.jabatan?.nama ?? d.dari.nama} · {tgl(d.createdAt)}{d.batasWaktu && ` · batas ${tgl(d.batasWaktu)}`}</div>
-                  <div className="text-[12px] italic">{d.instruksi}{d.catatan ? ` — ${d.catatan}` : ""}</div>
+                  <div className="text-[12px] italic">{d.instruksi}</div>
+                  {d.catatan && <div className="text-[12px]"><b>Catatan:</b> {d.catatan}</div>}
                 </div>
               ))}
             </td>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Disposisi, User } from "@prisma/client";
+import type { Disposisi, SuratMasuk, User } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewSuratMasuk, kandidatTujuanDisposisi } from "@/lib/akses";
 import { tgl, tglJam } from "@/lib/format";
-import { Badge, Field, PageHeader } from "@/components/ui";
+import { Badge, Field, PageHeader, WaButton } from "@/components/ui";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { baseUrl } from "@/lib/url";
 import { SubmitButton } from "@/components/client";
 import { DisposisiForm } from "../../disposisi/form";
 import { TanggapanForm } from "../../disposisi/tanggapan-form";
@@ -24,7 +26,9 @@ function buildTree(list: (Disposisi & { dari: User; kepada: User })[]): Node[] {
   return roots;
 }
 
-function Tree({ nodes }: { nodes: Node[] }) {
+type Ctx = { userId: string; admin: boolean; surat: SuratMasuk; url: string; userName: string };
+
+function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
   return (
     <ul className="space-y-3 border-l-2 border-brand-100 pl-2.5 sm:pl-4">
       {nodes.map((n) => {
@@ -42,7 +46,12 @@ function Tree({ nodes }: { nodes: Node[] }) {
                 </span>
               </div>
               <p className="mt-1">{n.instruksi}</p>
-              {n.catatan && <p className="text-slate-600">Catatan: {n.catatan}</p>}
+              {n.catatan && (
+                <p className="mt-1.5 whitespace-pre-wrap rounded border-l-4 border-amber-400 bg-amber-50 px-2 py-1 text-slate-700">
+                  <span className="text-xs font-semibold text-amber-800">Catatan {n.dari.nama}: </span>
+                  {n.catatan}
+                </p>
+              )}
               <p className="mt-1 text-xs text-slate-500">
                 Dikirim {tglJam(n.createdAt)}
                 {n.batasWaktu && ` · Batas waktu ${tgl(n.batasWaktu)}`}
@@ -55,10 +64,33 @@ function Tree({ nodes }: { nodes: Node[] }) {
                   {n.tanggapan}
                 </p>
               )}
+              {(n.dariId === ctx.userId || (ctx.admin && n.status !== "SELESAI")) && (
+                <div className="mt-2">
+                  <WaButton
+                    small
+                    adaNomor={!!normalisasiNomor(n.kepada.noHp)}
+                    href={waLink(n.kepada.noHp, pesanDisposisi({ kepada: n.kepada.nama, dari: n.dari.nama, surat: ctx.surat, d: n, url: ctx.url }))}
+                  >
+                    {n.status === "SELESAI" ? "WA" : "Kirim WA"} ke {n.kepada.nama}
+                    {!normalisasiNomor(n.kepada.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
+                  </WaButton>
+                </div>
+              )}
+              {n.kepadaId === ctx.userId && n.status === "SELESAI" && (
+                <div className="mt-2">
+                  <WaButton
+                    small
+                    adaNomor={!!normalisasiNomor(n.dari.noHp)}
+                    href={waLink(n.dari.noHp, pesanSelesai({ kepada: n.dari.nama, dari: ctx.userName, surat: ctx.surat, d: n, url: ctx.url }))}
+                  >
+                    Laporkan selesai ke {n.dari.nama}
+                  </WaButton>
+                </div>
+              )}
             </div>
             {n.children.length > 0 && (
               <div className="mt-3">
-                <Tree nodes={n.children} />
+                <Tree nodes={n.children} ctx={ctx} />
               </div>
             )}
           </li>
@@ -179,13 +211,13 @@ export default async function Page({
 
       <div className="card mt-5">
         <h2 className="mb-3 font-semibold">Riwayat Disposisi</h2>
-        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} /> : <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
+        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url: `${await baseUrl()}/surat-masuk/${s.id}`, userName: user.name }} /> : <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
       </div>
 
       {bolehDisposisi && (
         <div className="card mt-5">
           <h2 className="mb-3 font-semibold">{user.role === "ADMIN" ? "Teruskan ke Pimpinan" : "Buat / Teruskan Disposisi"}</h2>
-          <DisposisiForm suratMasukId={s.id} kandidat={kandidat} />
+          <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} />
         </div>
       )}
     </>

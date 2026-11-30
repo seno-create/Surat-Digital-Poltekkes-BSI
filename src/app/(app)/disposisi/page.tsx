@@ -3,7 +3,9 @@ import type { StatusDisposisi } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { tgl, tglJam } from "@/lib/format";
-import { Badge, Empty, PageHeader } from "@/components/ui";
+import { Badge, Empty, PageHeader, WaButton } from "@/components/ui";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { baseUrl } from "@/lib/url";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string; tab?: string }> }) {
   const user = await requireUser();
@@ -19,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     take: 200,
   });
   const now = new Date();
+  const url = await baseUrl();
 
   return (
     <>
@@ -53,6 +56,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                 <th>Instruksi</th>
                 <th>Batas Waktu</th>
                 <th>Status</th>
+                <th>WhatsApp</th>
               </tr>
             </thead>
             <tbody>
@@ -69,6 +73,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     <td data-label="Instruksi" className="max-w-xs">{d.instruksi}</td>
                     <td data-label="Batas Waktu" className={`whitespace-nowrap ${telat ? "font-semibold text-red-600" : ""}`}>{d.batasWaktu ? tgl(d.batasWaktu) : "-"}</td>
                     <td data-label="Status"><Badge value={d.status} /></td>
+                    <td className="td-actions">
+                      {terkirim ? (
+                        <WaButton small adaNomor={!!normalisasiNomor(d.kepada.noHp)} href={waLink(d.kepada.noHp, pesanDisposisi({ kepada: d.kepada.nama, dari: d.dari.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}` }))}>
+                          Kirim WA
+                        </WaButton>
+                      ) : d.status === "SELESAI" ? (
+                        <WaButton small adaNomor={!!normalisasiNomor(d.dari.noHp)} href={waLink(d.dari.noHp, pesanSelesai({ kepada: d.dari.nama, dari: d.kepada.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}` }))}>
+                          Laporkan
+                        </WaButton>
+                      ) : null}
+                    </td>
                   </tr>
                 );
               })}

@@ -2,7 +2,8 @@ import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Field, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/client";
-import { gantiPassword } from "./actions";
+import { gantiPassword, simpanNoHp } from "./actions";
+import { formatNomor } from "@/lib/wa";
 
 export default async function Page() {
   const u = await requireUser();
@@ -20,6 +21,14 @@ export default async function Page() {
             <Field label="Jabatan">{user?.jabatan?.nama ?? "-"}</Field>
             <Field label="Unit">{user?.unit?.nama ?? "-"}</Field>
           </dl>
+          <ActionForm action={simpanNoHp} className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+            <label className="lbl" htmlFor="noHp">No. WhatsApp</label>
+            <div className="flex gap-2">
+              <input id="noHp" type="tel" inputMode="tel" name="noHp" className="input" defaultValue={formatNomor(user?.noHp)} placeholder="08xxxxxxxxxx" />
+              <SubmitButton className="btn-secondary shrink-0">Simpan</SubmitButton>
+            </div>
+            <p className="text-xs text-slate-500">Dipakai untuk menerima pemberitahuan disposisi lewat WhatsApp.</p>
+          </ActionForm>
         </div>
         <ActionForm action={gantiPassword} className="card space-y-3">
           <h2 className="font-semibold">Ganti Password</h2>

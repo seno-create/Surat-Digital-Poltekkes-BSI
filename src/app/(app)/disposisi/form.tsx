@@ -16,7 +16,7 @@ export const INSTRUKSI = [
 
 type Kandidat = User & { jabatan: Jabatan | null; unit: Unit | null };
 
-export function DisposisiForm({ suratMasukId, kandidat }: { suratMasukId: string; kandidat: Kandidat[] }) {
+export function DisposisiForm({ suratMasukId, kandidat, pimpinan = false }: { suratMasukId: string; kandidat: Kandidat[]; pimpinan?: boolean }) {
   return (
     <ActionForm action={buatDisposisi} className="space-y-4">
       <input type="hidden" name="suratMasukId" value={suratMasukId} />
@@ -31,6 +31,7 @@ export function DisposisiForm({ suratMasukId, kandidat }: { suratMasukId: string
                 <span className="block text-xs text-slate-500">
                   {k.jabatan?.nama ?? ROLE_LABEL[k.role]}
                   {k.unit ? ` · ${k.unit.nama}` : ""}
+                  {!k.noHp && <span className="text-amber-600"> · no. WA belum diisi</span>}
                 </span>
               </span>
             </label>
@@ -48,17 +49,17 @@ export function DisposisiForm({ suratMasukId, kandidat }: { suratMasukId: string
         </div>
         <input name="instruksiLain" className="input mt-2" placeholder="Instruksi lain (opsional)" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="lbl">Batas Waktu</label>
-          <input type="date" name="batasWaktu" className="input" />
-        </div>
-        <div>
-          <label className="lbl">Catatan</label>
-          <input name="catatan" className="input" />
-        </div>
+      <div>
+        <label className="lbl" htmlFor="catatan">Catatan {pimpinan ? "Pimpinan" : ""} <span className="font-normal text-slate-500">(opsional)</span></label>
+        <textarea id="catatan" name="catatan" rows={3} className="input" placeholder="mis. Mohon koordinasi dengan Bagian Keuangan dan laporkan hasilnya." />
+        <p className="mt-1 text-xs text-slate-500">Catatan tampil di aplikasi, lembar disposisi cetak, dan pesan WhatsApp.</p>
       </div>
-      <SubmitButton className="btn-primary w-full sm:w-auto">Kirim Disposisi</SubmitButton>
+      <div className="sm:max-w-xs">
+        <label className="lbl" htmlFor="batasWaktu">Batas Waktu</label>
+        <input id="batasWaktu" type="date" name="batasWaktu" className="input" />
+      </div>
+      <SubmitButton className="btn-primary w-full sm:w-auto">Simpan & Kirim Disposisi</SubmitButton>
+      <p className="text-xs text-slate-500">Setelah disimpan, muncul tombol WhatsApp untuk mengirim pemberitahuan ke tiap penerima.</p>
     </ActionForm>
   );
 }

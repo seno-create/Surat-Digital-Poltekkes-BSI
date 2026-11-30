@@ -82,6 +82,7 @@ model User {
   nama         String
   nip          String?
   email        String?
+  noHp         String? // nomor WhatsApp, format 628xxxxxxxxxx
   passwordHash String
   role         Role     @default(STAF)
   aktif        Boolean  @default(true)

@@ -24,13 +24,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <div className="flex gap-2"><SubmitButton>Simpan</SubmitButton>{e && <BatalLink />}</div>
         </ActionForm>
         <div className="card overflow-x-auto p-0 lg:col-span-2">
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead><tr><th>Kode</th><th>Nama</th><th>Keterangan</th><th /></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="font-mono">{r.kode}</td><td>{r.nama}</td><td className="text-slate-600">{r.keterangan}</td>
-                  <td className="flex justify-end gap-1"><EditLink id={r.id} /><HapusButton entitas="klasifikasi" id={r.id} /></td>
+                  <td data-label="Kode" className="font-mono">{r.kode}</td><td className="td-title font-medium lg:font-normal">{r.nama}</td><td data-label="Keterangan" className="text-slate-600">{r.keterangan}</td>
+                  <td className="td-actions flex justify-end gap-1"><EditLink id={r.id} /><HapusButton entitas="klasifikasi" id={r.id} /></td>
                 </tr>
               ))}
             </tbody>

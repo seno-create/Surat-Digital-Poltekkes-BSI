@@ -26,12 +26,12 @@ function buildTree(list: (Disposisi & { dari: User; kepada: User })[]): Node[] {
 
 function Tree({ nodes }: { nodes: Node[] }) {
   return (
-    <ul className="space-y-3 border-l-2 border-brand-100 pl-4">
+    <ul className="space-y-3 border-l-2 border-brand-100 pl-2.5 sm:pl-4">
       {nodes.map((n) => {
         const telat = n.batasWaktu && n.status !== "SELESAI" && n.batasWaktu < new Date();
         return (
           <li key={n.id}>
-            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
+            <div className="break-words rounded-md border border-slate-200 bg-slate-50 p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   <b>{n.dari.nama}</b> → <b>{n.kepada.nama}</b>
@@ -122,7 +122,7 @@ export default async function Page({
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="card lg:col-span-2">
-          <dl className="grid gap-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-4">
             <Field label="Nomor Agenda"><span className="font-mono">{s.nomorAgenda}</span></Field>
             <Field label="Nomor Surat">{s.nomorSurat}</Field>
             <Field label="Pengirim">{s.pengirim}</Field>
@@ -131,10 +131,10 @@ export default async function Page({
             <Field label="Klasifikasi">{s.klasifikasi ? `${s.klasifikasi.kode} – ${s.klasifikasi.nama}` : "-"}</Field>
             <Field label="Sifat"><Badge value={s.sifat} /></Field>
             <Field label="Status"><Badge value={s.status} /></Field>
-            <div className="sm:col-span-2"><Field label="Perihal">{s.perihal}</Field></div>
+            <div className="col-span-2"><Field label="Perihal">{s.perihal}</Field></div>
             <Field label="Lampiran">{s.lampiran || "-"}</Field>
             <Field label="Dicatat oleh">{s.createdBy.nama} · {tglJam(s.createdAt)}</Field>
-            <div className="sm:col-span-2"><Field label="Ringkasan">{s.ringkasan || "-"}</Field></div>
+            <div className="col-span-2"><Field label="Ringkasan">{s.ringkasan || "-"}</Field></div>
           </dl>
         </div>
         <div className="space-y-5">

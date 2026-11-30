@@ -125,6 +125,16 @@ Untuk mencoba alur lengkap dengan akun contoh (direktur, kabag.tu, kajur.kep, st
 
 ---
 
+## Tampilan HP (mobile-first)
+
+Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan desktop. Pertahankan pola ini di setiap perubahan:
+
+- **Navigasi**: di layar < 1024px tampil header atas, menu laci (tombol ☰), dan navigasi bawah (Beranda, Surat Masuk, Disposisi, Surat Keluar, Menu). Sidebar hanya tampil di desktop. Lihat `src/components/nav.tsx`.
+- **Tabel**: beri kelas `tbl tbl-cards`. Di layar < 1024px setiap baris otomatis menjadi kartu. Isi `data-label="..."` pada setiap `<td>`; kolom judul diberi `td-title` (tampil paling atas), kolom tombol `td-actions`, kolom yang tak perlu di HP `td-hide-mobile`.
+- **Form & tombol**: kelas `.input` dan `.btn-*` sudah setinggi ±44px dan berhuruf 16px di HP (mencegah zoom otomatis di iPhone). Bungkus tombol aksi dengan kelas `actions` agar melebar penuh di HP.
+- **Cetak**: halaman cetak menyesuaikan lebar HP, tetapi hasil cetak/PDF tetap ukuran A4.
+- Uji minimal di lebar 360px: tidak boleh ada geser ke samping.
+
 ## Catatan teknis
 
 - **Batas ukuran unggahan**: Vercel membatasi body request ±4,5 MB, jadi unggahan dibatasi 4 MB (PDF/JPG/PNG/WEBP). Scan surat biasanya cukup dengan resolusi 150–200 dpi. Untuk file lebih besar perlu unggahan langsung ke Drive (resumable upload), bisa ditambahkan kemudian.

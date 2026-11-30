@@ -23,10 +23,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       <PageHeader title="Disposisi" />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="grid grid-cols-2 gap-2 md:flex">
         <Link href="/disposisi" className={!terkirim ? "btn-primary" : "btn-secondary"}>Masuk ke Saya</Link>
         <Link href="/disposisi?tab=terkirim" className={terkirim ? "btn-primary" : "btn-secondary"}>Yang Saya Kirim</Link>
-        <form className="ml-auto flex gap-2">
+        </div>
+        <form className="flex gap-2 md:ml-auto">
           {terkirim && <input type="hidden" name="tab" value="terkirim" />}
           <select name="status" defaultValue={sp.status ?? ""} className="input">
             <option value="">Semua status</option>
@@ -35,14 +37,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <option value="DIPROSES">Diproses</option>
             <option value="SELESAI">Selesai</option>
           </select>
-          <button className="btn-secondary">Filter</button>
+          <button className="btn-secondary shrink-0">Filter</button>
         </form>
       </div>
       <div className="card overflow-x-auto p-0">
         {rows.length === 0 ? (
           <Empty text="Tidak ada disposisi." />
         ) : (
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead>
               <tr>
                 <th>Tanggal</th>
@@ -58,15 +60,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                 const telat = d.batasWaktu && d.status !== "SELESAI" && d.batasWaktu < now;
                 return (
                   <tr key={d.id} className={d.status === "BELUM_DIBACA" && !terkirim ? "bg-amber-50 font-medium" : ""}>
-                    <td className="whitespace-nowrap">{tglJam(d.createdAt)}</td>
-                    <td>{terkirim ? d.kepada.nama : d.dari.nama}</td>
-                    <td>
+                    <td data-label="Tanggal" className="whitespace-nowrap">{tglJam(d.createdAt)}</td>
+                    <td data-label={terkirim ? "Kepada" : "Dari"}>{terkirim ? d.kepada.nama : d.dari.nama}</td>
+                    <td className="td-title">
                       <Link href={`/surat-masuk/${d.suratMasukId}`} className="text-brand-700 hover:underline">{d.suratMasuk.perihal}</Link>
                       <div className="text-xs text-slate-500">{d.suratMasuk.nomorAgenda} · {d.suratMasuk.pengirim}</div>
                     </td>
-                    <td className="max-w-xs">{d.instruksi}</td>
-                    <td className={`whitespace-nowrap ${telat ? "font-semibold text-red-600" : ""}`}>{d.batasWaktu ? tgl(d.batasWaktu) : "-"}</td>
-                    <td><Badge value={d.status} /></td>
+                    <td data-label="Instruksi" className="max-w-xs">{d.instruksi}</td>
+                    <td data-label="Batas Waktu" className={`whitespace-nowrap ${telat ? "font-semibold text-red-600" : ""}`}>{d.batasWaktu ? tgl(d.batasWaktu) : "-"}</td>
+                    <td data-label="Status"><Badge value={d.status} /></td>
                   </tr>
                 );
               })}

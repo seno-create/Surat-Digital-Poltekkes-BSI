@@ -27,9 +27,9 @@ export function Badge({ value }: { value: string }) {
 
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="page-title">{title}</h1>
-      <div className="flex flex-wrap gap-2">{children}</div>
+    <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <h1 className="page-title min-w-0">{title}</h1>
+      {children && <div className="flex flex-wrap gap-2 max-sm:[&>*]:flex-1 max-sm:[&>*]:basis-[40%] [&>form>button]:w-full">{children}</div>}
     </div>
   );
 }
@@ -53,13 +53,13 @@ export function Pagination({
     return `?${sp.toString()}`;
   };
   return (
-    <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
-      <span>
+    <div className="mt-4 flex flex-col-reverse items-center gap-3 text-sm text-slate-600 sm:flex-row sm:justify-between">
+      <span className="text-center">
         Total {total} data · Halaman {page} dari {pages}
       </span>
-      <div className="flex gap-2">
-        {page > 1 && <Link className="btn-secondary btn-sm" href={href(page - 1)}>‹ Sebelumnya</Link>}
-        {page < pages && <Link className="btn-secondary btn-sm" href={href(page + 1)}>Berikutnya ›</Link>}
+      <div className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
+        {page > 1 && <Link className="btn-secondary" href={href(page - 1)}>‹ Sebelumnya</Link>}
+        {page < pages && <Link className="btn-secondary" href={href(page + 1)}>Berikutnya ›</Link>}
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ export function Field({ label: l, children }: { label: string; children: React.R
   return (
     <div>
       <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{l}</dt>
-      <dd className="mt-0.5 text-sm text-slate-800">{children}</dd>
+      <dd className="mt-0.5 text-sm break-words text-slate-800">{children}</dd>
     </div>
   );
 }

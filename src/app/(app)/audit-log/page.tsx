@@ -18,25 +18,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   return (
     <>
       <PageHeader title="Audit Log" />
-      <form className="card mb-4 flex flex-wrap gap-3">
-        <select name="entitas" defaultValue={sp.entitas ?? ""} className="input max-w-xs">
+      <form className="card mb-4 grid gap-3 sm:flex sm:flex-wrap">
+        <select name="entitas" defaultValue={sp.entitas ?? ""} className="input sm:max-w-xs">
           <option value="">Semua entitas</option>
           {entitas.map((e) => <option key={e.entitas}>{e.entitas}</option>)}
         </select>
-        <input name="aksi" defaultValue={sp.aksi} placeholder="Aksi (mis. DELETE)" className="input max-w-xs" />
+        <input name="aksi" defaultValue={sp.aksi} placeholder="Aksi (mis. DELETE)" className="input sm:max-w-xs" />
         <button className="btn-primary">Filter</button>
       </form>
       <div className="card overflow-x-auto p-0">
-        <table className="tbl">
+        <table className="tbl tbl-cards">
           <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="whitespace-nowrap text-xs">{tglJam(r.createdAt)}</td>
-                <td>{r.user?.nama ?? "-"}</td>
-                <td className="font-mono text-xs">{r.aksi}</td>
-                <td className="text-xs">{r.entitas}{r.entitasId && <div className="text-slate-400">{r.entitasId}</div>}</td>
-                <td className="max-w-md break-all font-mono text-[11px] text-slate-600">{r.detail ? JSON.stringify(r.detail) : ""}</td>
+                <td data-label="Waktu" className="whitespace-nowrap text-xs">{tglJam(r.createdAt)}</td>
+                <td data-label="Pengguna">{r.user?.nama ?? "-"}</td>
+                <td className="td-title font-mono text-xs font-semibold">{r.aksi}</td>
+                <td data-label="Entitas" className="text-xs">
+                  <div>{r.entitas}{r.entitasId && <div className="text-slate-400">{r.entitasId}</div>}</div>
+                </td>
+                <td className="max-w-md">{r.detail ? <div className="break-all font-mono text-[11px] text-slate-600 max-lg:mt-1 max-lg:rounded max-lg:bg-slate-50 max-lg:p-2">{JSON.stringify(r.detail)}</div> : null}</td>
               </tr>
             ))}
           </tbody>

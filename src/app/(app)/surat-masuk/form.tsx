@@ -67,7 +67,7 @@ export function SuratMasukForm({
           <textarea name="ringkasan" rows={3} className="input" defaultValue={data?.ringkasan ?? ""} />
         </div>
       </div>
-      <div className="mt-5 flex gap-2">
+      <div className="actions mt-5">
         <SubmitButton>{data ? "Simpan Perubahan" : "Simpan & Buat Nomor Agenda"}</SubmitButton>
       </div>
     </ActionForm>

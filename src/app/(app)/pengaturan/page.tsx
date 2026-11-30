@@ -31,10 +31,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           <h2 className="mb-3 font-semibold">Variabel Lingkungan</h2>
           <ul className="space-y-1 text-sm">
             {env.map(([k, ok]) => (
-              <li key={k} className="flex justify-between"><span className="font-mono">{k}</span><span className={ok ? "text-emerald-600" : "text-red-600"}>{ok ? "terisi" : "kosong"}</span></li>
+              <li key={k} className="flex justify-between gap-3"><span className="min-w-0 break-all font-mono text-xs sm:text-sm">{k}</span><span className={ok ? "text-emerald-600" : "text-red-600"}>{ok ? "terisi" : "kosong"}</span></li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">Format nomor surat keluar: <span className="font-mono">{process.env.FORMAT_NOMOR_SURAT || "{urut}/{klasifikasi}/{unit}/{bulan_romawi}/{tahun}"}</span></p>
+          <p className="mt-3 text-xs text-slate-500">Format nomor surat keluar: <span className="break-all font-mono">{process.env.FORMAT_NOMOR_SURAT || "{urut}/{klasifikasi}/{unit}/{bulan_romawi}/{tahun}"}</span></p>
         </div>
         <div className="card">
           <h2 className="mb-3 font-semibold">Google Drive</h2>

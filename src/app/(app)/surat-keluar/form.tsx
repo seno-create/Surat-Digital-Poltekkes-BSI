@@ -79,8 +79,8 @@ export function SuratKeluarForm({
         </div>
         <div className="sm:col-span-2">
           <label className="lbl">Isi Surat *</label>
-          <textarea ref={isiRef} name="isi" rows={14} className="input font-serif" defaultValue={data?.isi} required />
-          <p className="mt-1 text-xs text-slate-500">
+          <textarea ref={isiRef} name="isi" rows={12} className="input font-serif leading-relaxed" defaultValue={data?.isi} required />
+          <p className="mt-1 break-words text-xs text-slate-500">
             Placeholder otomatis saat dicetak: {"{{nomor}} {{tanggal}} {{tujuan}} {{perihal}} {{lampiran}} {{sifat}} {{penandatangan}}"}
           </p>
         </div>
@@ -92,7 +92,7 @@ export function SuratKeluarForm({
           </select>
         </div>
       </div>
-      <div className="mt-5 flex gap-2">
+      <div className="actions mt-5">
         <SubmitButton name="aksi" value="draft" className="btn-secondary">Simpan Draft</SubmitButton>
         <SubmitButton name="aksi" value="ajukan">Ajukan Verifikasi</SubmitButton>
       </div>

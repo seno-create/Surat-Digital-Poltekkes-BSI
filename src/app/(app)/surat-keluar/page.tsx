@@ -47,9 +47,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         {bisaVerif && <Link href="/surat-keluar?verif=1" className="btn-secondary">Perlu Verifikasi Saya</Link>}
         <Link href="/surat-keluar/baru" className="btn-primary">+ Buat Surat Keluar</Link>
       </PageHeader>
-      <form className="card mb-4 flex flex-wrap gap-3">
-        <input name="q" defaultValue={sp.q} placeholder="Cari perihal, tujuan, nomor..." className="input max-w-sm" />
-        <select name="status" defaultValue={sp.status ?? ""} className="input max-w-xs">
+      <form className="card mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        <input name="q" defaultValue={sp.q} placeholder="Cari perihal, tujuan, nomor..." className="input col-span-2 sm:max-w-sm" />
+        <select name="status" defaultValue={sp.status ?? ""} className="input col-span-2 sm:max-w-xs">
           <option value="">Semua status</option>
           {["DRAFT", "MENUNGGU_VERIFIKASI", "REVISI", "DISETUJUI", "DITOLAK", "TERKIRIM"].map((s) => (
             <option key={s} value={s}>{s.replace("_", " ")}</option>
@@ -60,23 +60,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </form>
       <div className="card overflow-x-auto p-0">
         {rows.length === 0 ? <Empty /> : (
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead>
               <tr><th>Nomor Surat</th><th>Tanggal</th><th>Tujuan / Perihal</th><th>Unit</th><th>Pembuat</th><th>Status</th><th>Diperbarui</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap font-mono text-xs">{r.nomorSurat ?? <span className="text-slate-400">belum bernomor</span>}</td>
-                  <td className="whitespace-nowrap">{tgl(r.tanggalSurat)}</td>
-                  <td>
+                  <td data-label="Nomor" className="whitespace-nowrap font-mono text-xs">{r.nomorSurat ?? <span className="text-slate-400">belum bernomor</span>}</td>
+                  <td data-label="Tanggal" className="whitespace-nowrap">{tgl(r.tanggalSurat)}</td>
+                  <td className="td-title">
                     <Link href={`/surat-keluar/${r.id}`} className="font-medium text-brand-700 hover:underline">{r.perihal}</Link>
                     <div className="text-xs text-slate-500">Kepada: {r.tujuan}</div>
                   </td>
-                  <td>{r.unit.kode}</td>
-                  <td>{r.createdBy.nama}</td>
-                  <td><Badge value={r.status} /></td>
-                  <td className="whitespace-nowrap text-xs">{tglJam(r.updatedAt)}</td>
+                  <td data-label="Unit">{r.unit.kode}</td>
+                  <td data-label="Pembuat">{r.createdBy.nama}</td>
+                  <td data-label="Status"><Badge value={r.status} /></td>
+                  <td data-label="Diperbarui" className="whitespace-nowrap text-xs">{tglJam(r.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>

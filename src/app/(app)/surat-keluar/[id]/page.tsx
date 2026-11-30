@@ -46,23 +46,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <div className="card">
-            <dl className="grid gap-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-4">
               <Field label="Status"><Badge value={s.status} /></Field>
               <Field label="Nomor Surat"><span className="font-mono">{s.nomorSurat ?? "-"}</span></Field>
               <Field label="Tanggal Surat">{tgl(s.tanggalSurat)}</Field>
               <Field label="Klasifikasi">{s.klasifikasi.kode} – {s.klasifikasi.nama}</Field>
               <Field label="Unit Pengolah">{s.unit.nama}</Field>
               <Field label="Sifat"><Badge value={s.sifat} /></Field>
-              <div className="sm:col-span-2"><Field label="Tujuan">{s.tujuan}</Field></div>
-              <div className="sm:col-span-2"><Field label="Perihal">{s.perihal}</Field></div>
+              <div className="col-span-2"><Field label="Tujuan">{s.tujuan}</Field></div>
+              <div className="col-span-2"><Field label="Perihal">{s.perihal}</Field></div>
               <Field label="Pembuat">{s.createdBy.nama}</Field>
               <Field label="Verifikator">{s.verifikator?.nama ?? "-"}</Field>
-              {s.catatanVerifikasi && <div className="sm:col-span-2"><Field label="Catatan Verifikasi">{s.catatanVerifikasi}</Field></div>}
+              {s.catatanVerifikasi && <div className="col-span-2"><Field label="Catatan Verifikasi">{s.catatanVerifikasi}</Field></div>}
             </dl>
           </div>
           <div className="card">
             <h2 className="mb-2 font-semibold">Isi Surat</h2>
-            <div className="whitespace-pre-wrap rounded border border-slate-200 bg-slate-50 p-4 font-serif text-sm">{isiTemplate(s.isi, s)}</div>
+            <div className="whitespace-pre-wrap break-words rounded border border-slate-200 bg-slate-50 p-3 font-serif text-sm leading-relaxed sm:p-4">{isiTemplate(s.isi, s)}</div>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   <label className="lbl">Catatan</label>
                   <textarea name="catatan" rows={3} className="input" placeholder="Wajib untuk revisi/penolakan" />
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="actions">
                   <SubmitButton name="keputusan" value="setuju" confirm="Setujui dan terbitkan nomor surat?">Setujui</SubmitButton>
                   <SubmitButton name="keputusan" value="revisi" className="btn-secondary">Minta Revisi</SubmitButton>
                   <SubmitButton name="keputusan" value="tolak" className="btn-danger">Tolak</SubmitButton>
@@ -101,7 +101,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                   <label className="lbl">Catatan pengiriman</label>
                   <input name="catatan" className="input" placeholder="mis. dikirim via email / ekspedisi" />
                 </div>
-                <SubmitButton>{s.status === "TERKIRIM" ? "Simpan" : "Tandai Terkirim"}</SubmitButton>
+                <SubmitButton className="btn-primary w-full sm:w-auto">{s.status === "TERKIRIM" ? "Simpan" : "Tandai Terkirim"}</SubmitButton>
               </ActionForm>
             </div>
           )}

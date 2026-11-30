@@ -12,7 +12,7 @@ export default async function Page() {
       <PageHeader title="Profil" />
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="card">
-          <dl className="grid gap-4 sm:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-4">
             <Field label="Nama">{user?.nama}</Field>
             <Field label="Username">{user?.username}</Field>
             <Field label="NIP">{user?.nip ?? "-"}</Field>

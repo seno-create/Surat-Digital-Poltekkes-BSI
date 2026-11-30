@@ -46,23 +46,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             </select>
           </div>
           <div><label className="lbl">{e ? "Password baru (kosongkan bila tetap)" : "Password *"}</label><input type="password" name="password" className="input" autoComplete="new-password" /></div>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={e?.aktif ?? true} /> Aktif</label>
+          <label className="flex min-h-11 items-center gap-2 self-end text-sm sm:min-h-0 sm:pb-2"><input type="checkbox" name="aktif" defaultChecked={e?.aktif ?? true} /> Aktif</label>
         </div>
         <div className="mt-4 flex gap-2"><SubmitButton>Simpan</SubmitButton>{e && <BatalLink />}</div>
       </ActionForm>
       <div className="card overflow-x-auto p-0">
-        <table className="tbl">
+        <table className="tbl tbl-cards">
           <thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Jabatan</th><th>Unit</th><th>Status</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className={r.aktif ? "" : "text-slate-400"}>
-                <td>{r.nama}{r.nip && <div className="text-xs text-slate-500">NIP {r.nip}</div>}</td>
-                <td className="font-mono text-xs">{r.username}</td>
-                <td>{ROLE_LABEL[r.role]}</td>
-                <td>{r.jabatan?.nama ?? "-"}</td>
-                <td>{r.unit?.nama ?? "-"}</td>
-                <td>{r.aktif ? "Aktif" : "Nonaktif"}</td>
-                <td className="text-right"><EditLink id={r.id} /></td>
+                <td className="td-title font-medium lg:font-normal">{r.nama}{r.nip && <div className="text-xs text-slate-500">NIP {r.nip}</div>}</td>
+                <td data-label="Username" className="font-mono text-xs">{r.username}</td>
+                <td data-label="Role">{ROLE_LABEL[r.role]}</td>
+                <td data-label="Jabatan">{r.jabatan?.nama ?? "-"}</td>
+                <td data-label="Unit">{r.unit?.nama ?? "-"}</td>
+                <td data-label="Status">{r.aktif ? "Aktif" : "Nonaktif"}</td>
+                <td className="td-actions text-right"><EditLink id={r.id} /></td>
               </tr>
             ))}
           </tbody>

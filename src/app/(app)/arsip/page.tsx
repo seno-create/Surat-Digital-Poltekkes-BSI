@@ -48,35 +48,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   return (
     <>
       <PageHeader title="Arsip Surat" />
-      <form className="card mb-4 grid gap-3 sm:grid-cols-5">
-        <input name="q" defaultValue={sp.q} placeholder="Cari di arsip..." className="input sm:col-span-2" />
+      <form className="card mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <input name="q" defaultValue={sp.q} placeholder="Cari di arsip..." className="input col-span-2" />
         <select name="jenis" defaultValue={sp.jenis ?? ""} className="input">
           <option value="">Masuk & Keluar</option><option value="masuk">Surat Masuk</option><option value="keluar">Surat Keluar</option>
         </select>
         <select name="tahun" defaultValue={tahun} className="input">
           {tahunList.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
-        <select name="klasifikasiId" defaultValue={sp.klasifikasiId ?? ""} className="input">
+        <select name="klasifikasiId" defaultValue={sp.klasifikasiId ?? ""} className="input col-span-2 sm:col-span-1">
           <option value="">Semua klasifikasi</option>
           {klasifikasi.map((k) => <option key={k.id} value={k.id}>{k.kode} – {k.nama}</option>)}
         </select>
-        <div className="sm:col-span-5"><button className="btn-primary">Cari</button></div>
+        <div className="col-span-2 sm:col-span-5"><button className="btn-primary w-full sm:w-auto">Cari</button></div>
       </form>
       <div className="card overflow-x-auto p-0">
         {items.length === 0 ? <Empty text="Tidak ada surat di arsip untuk filter ini." /> : (
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead><tr><th>Jenis</th><th>Nomor</th><th>Tanggal</th><th>Pihak</th><th>Perihal</th><th>Klas.</th><th>Status</th><th>File</th></tr></thead>
             <tbody>
               {items.map((i) => (
                 <tr key={i.jenis + i.id}>
-                  <td><span className={`badge ${i.jenis === "Masuk" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}`}>{i.jenis}</span></td>
-                  <td className="font-mono text-xs">{i.nomor}</td>
-                  <td className="whitespace-nowrap">{tgl(i.tanggal)}</td>
-                  <td>{i.pihak}</td>
-                  <td><Link href={i.href} className="text-brand-700 hover:underline">{i.perihal}</Link></td>
-                  <td>{i.klas ?? "-"}</td>
-                  <td><Badge value={i.status} /></td>
-                  <td>{i.file ? <a href={`/api/files/${i.file}`} target="_blank" className="text-brand-700 hover:underline">Lihat</a> : "-"}</td>
+                  <td data-label="Jenis"><span className={`badge ${i.jenis === "Masuk" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"}`}>{i.jenis}</span></td>
+                  <td data-label="Nomor" className="font-mono text-xs">{i.nomor}</td>
+                  <td data-label="Tanggal" className="whitespace-nowrap">{tgl(i.tanggal)}</td>
+                  <td data-label={i.jenis === "Masuk" ? "Pengirim" : "Tujuan"}>{i.pihak}</td>
+                  <td className="td-title"><Link href={i.href} className="font-medium text-brand-700 hover:underline">{i.perihal}</Link></td>
+                  <td data-label="Klasifikasi">{i.klas ?? "-"}</td>
+                  <td data-label="Status"><Badge value={i.status} /></td>
+                  <td data-label="File">{i.file ? <a href={`/api/files/${i.file}`} target="_blank" className="text-brand-700 hover:underline">Lihat</a> : "-"}</td>
                 </tr>
               ))}
             </tbody>

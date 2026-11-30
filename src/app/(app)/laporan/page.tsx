@@ -32,8 +32,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <a href={`/api/laporan/excel?${qs}`} className="btn-secondary">Export Excel</a>
         <a href={`/api/laporan/pdf?${qs}`} className="btn-secondary" target="_blank">Export PDF</a>
       </PageHeader>
-      <form className="card mb-5 flex flex-wrap items-end gap-3">
-        <div>
+      <form className="card mb-5 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+        <div className="col-span-2 sm:col-span-1">
           <label className="lbl">Jenis</label>
           <select name="jenis" defaultValue={jenis} className="input">
             <option value="masuk">Surat Masuk</option>
@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         </div>
         <div><label className="lbl">Dari</label><input type="date" name="dari" defaultValue={inputDate(dari)} className="input" /></div>
         <div><label className="lbl">Sampai</label><input type="date" name="sampai" defaultValue={inputDate(sampai)} className="input" /></div>
-        <button className="btn-primary">Tampilkan</button>
+        <button className="btn-primary col-span-2 sm:col-span-1">Tampilkan</button>
       </form>
 
       <p className="mb-3 text-sm text-slate-600">
@@ -55,11 +55,20 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </div>
       <div className="card overflow-x-auto p-0">
         {rows.length === 0 ? <Empty /> : (
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead><tr><th>No</th><th>Nomor</th><th>Tanggal</th><th>{jenis === "masuk" ? "Pengirim" : "Tujuan"}</th><th>Perihal</th><th>Klasifikasi</th><th>Sifat</th><th>Status</th></tr></thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i}><td>{i + 1}</td><td className="font-mono text-xs">{r.nomor}</td><td className="whitespace-nowrap">{r.tanggal}</td><td>{r.pihak}</td><td>{r.perihal}</td><td>{r.klasifikasi}</td><td>{r.sifat}</td><td>{r.status}</td></tr>
+                <tr key={i}>
+                  <td data-label="No" className="td-hide-mobile">{i + 1}</td>
+                  <td data-label="Nomor" className="font-mono text-xs">{r.nomor}</td>
+                  <td data-label="Tanggal" className="whitespace-nowrap">{r.tanggal}</td>
+                  <td data-label={jenis === "masuk" ? "Pengirim" : "Tujuan"}>{r.pihak}</td>
+                  <td className="td-title font-medium lg:font-normal">{r.perihal}</td>
+                  <td data-label="Klasifikasi">{r.klasifikasi}</td>
+                  <td data-label="Sifat">{r.sifat}</td>
+                  <td data-label="Status">{r.status}</td>
+                </tr>
               ))}
             </tbody>
           </table>

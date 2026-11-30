@@ -23,8 +23,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const dipakai = new Set(s.disposisi.flatMap((d) => d.instruksi.split("; ")));
 
   return (
-    <div className="mx-auto max-w-[210mm] bg-white p-8 text-[13px] text-black shadow print:p-0 print:shadow-none">
-      <div className="no-print mb-4 flex justify-end"><PrintButton /></div>
+    <>
+    <div className="no-print mx-auto mb-3 flex max-w-[210mm] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-slate-500">Pratinjau lembar disposisi. Di HP, gunakan tombol cetak lalu pilih &quot;Simpan sebagai PDF&quot;.</p>
+      <PrintButton />
+    </div>
+    <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[12px] text-black shadow sm:p-8 sm:text-[13px] print:p-0 print:text-[13px] print:shadow-none">
       <div className="border-b-4 border-double border-black pb-2 text-center">
         <p className="text-base font-bold uppercase">{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
         <p>{process.env.INSTANSI_ALAMAT || ""}</p>
@@ -71,5 +75,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ))}
       </div>
     </div>
+    </>
   );
 }

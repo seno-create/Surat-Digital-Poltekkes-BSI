@@ -50,7 +50,7 @@ export function SubmitButton({
 
 export function LogoutButton() {
   return (
-    <button className="text-xs text-brand-100 hover:text-white" onClick={() => signOut({ callbackUrl: "/login" })}>
+    <button className="-mx-1 rounded px-1 py-2 text-sm text-brand-100 hover:text-white lg:py-0.5 lg:text-xs" onClick={() => signOut({ callbackUrl: "/login" })}>
       Keluar
     </button>
   );

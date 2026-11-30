@@ -30,13 +30,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <div className="flex gap-2"><SubmitButton>Simpan</SubmitButton>{e && <BatalLink />}</div>
       </ActionForm>
       <div className="card overflow-x-auto p-0">
-        <table className="tbl">
+        <table className="tbl tbl-cards">
           <thead><tr><th>Nama</th><th>Jenis</th><th>Status</th><th /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td>{r.nama}</td><td>{r.jenis}</td><td>{r.aktif ? "Aktif" : "Nonaktif"}</td>
-                <td className="flex justify-end gap-1"><EditLink id={r.id} /><HapusButton entitas="template" id={r.id} /></td>
+                <td className="td-title font-medium lg:font-normal">{r.nama}</td><td data-label="Jenis">{r.jenis}</td><td data-label="Status">{r.aktif ? "Aktif" : "Nonaktif"}</td>
+                <td className="td-actions flex justify-end gap-1"><EditLink id={r.id} /><HapusButton entitas="template" id={r.id} /></td>
               </tr>
             ))}
           </tbody>

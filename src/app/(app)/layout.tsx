@@ -1,7 +1,6 @@
 import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Nav, type NavGroup } from "@/components/nav";
-import { LogoutButton } from "@/components/client";
+import { MobileNav, Sidebar, type NavGroup } from "@/components/nav";
 
 export const dynamic = "force-dynamic";
 
@@ -44,23 +43,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   groups.push({ title: "Akun", items: [{ href: "/profil", label: "Profil & Password" }] });
 
+  const instansi = process.env.INSTANSI_NAMA || "Politeknik Kesehatan";
+  const shell = { groups, name: user.name ?? "", role: ROLE_LABEL[user.role], instansi };
+
   return (
-    <div className="flex min-h-screen">
-      <aside className="no-print sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-brand-800 px-3 py-5 text-white">
-        <div className="mb-6 px-3">
-          <p className="text-sm font-bold leading-tight">Persuratan Dinas</p>
-          <p className="text-xs text-brand-100/80">{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
-        </div>
-        <div className="flex-1 overflow-y-auto">
-          <Nav groups={groups} />
-        </div>
-        <div className="mt-4 border-t border-white/10 px-3 pt-3">
-          <p className="truncate text-sm font-medium">{user.name}</p>
-          <p className="mb-1 text-xs text-brand-100/80">{ROLE_LABEL[user.role]}</p>
-          <LogoutButton />
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1 p-6">{children}</main>
+    <div className="min-h-screen lg:flex">
+      <Sidebar {...shell} />
+      <MobileNav {...shell} />
+      <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3 pb-24 pt-4 sm:px-5 sm:pt-5 lg:p-6">{children}</main>
     </div>
   );
 }

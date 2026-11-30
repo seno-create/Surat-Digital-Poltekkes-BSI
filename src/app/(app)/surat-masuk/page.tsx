@@ -53,8 +53,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         {user.role === "ADMIN" && <Link href="/surat-masuk/baru" className="btn-primary">+ Catat Surat Masuk</Link>}
       </PageHeader>
 
-      <form className="card mb-4 grid gap-3 sm:grid-cols-6">
-        <input name="q" defaultValue={sp.q} placeholder="Cari perihal, pengirim, nomor..." className="input sm:col-span-2" />
+      <form className="card mb-4 grid grid-cols-2 gap-3 sm:grid-cols-6 sm:items-end">
+        <input name="q" defaultValue={sp.q} placeholder="Cari perihal, pengirim, nomor..." className="input col-span-2" />
         <select name="sifat" defaultValue={sp.sifat ?? ""} className="input">
           <option value="">Semua sifat</option>
           <option value="BIASA">Biasa</option>
@@ -69,9 +69,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <option value="SELESAI">Selesai</option>
           <option value="DIARSIPKAN">Diarsipkan</option>
         </select>
-        <input type="date" name="dari" defaultValue={sp.dari} className="input" title="Diterima dari" />
-        <input type="date" name="sampai" defaultValue={sp.sampai} className="input" title="Diterima sampai" />
-        <div className="flex gap-2 sm:col-span-6">
+        <label className="text-xs text-slate-500">Diterima dari<input type="date" name="dari" defaultValue={sp.dari} className="input mt-0.5" /></label>
+        <label className="text-xs text-slate-500">sampai<input type="date" name="sampai" defaultValue={sp.sampai} className="input mt-0.5" /></label>
+        <div className="col-span-2 flex gap-2 sm:col-span-6 [&>*]:flex-1 sm:[&>*]:flex-none">
           <button className="btn-primary">Filter</button>
           <Link href="/surat-masuk" className="btn-secondary">Reset</Link>
         </div>
@@ -81,7 +81,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         {rows.length === 0 ? (
           <Empty />
         ) : (
-          <table className="tbl">
+          <table className="tbl tbl-cards">
             <thead>
               <tr>
                 <th>No. Agenda</th>
@@ -96,18 +96,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap font-mono text-xs">
+                  <td data-label="No. Agenda" className="whitespace-nowrap font-mono text-xs">
                     <Link href={`/surat-masuk/${r.id}`} className="text-brand-700 hover:underline">{r.nomorAgenda}</Link>
                   </td>
-                  <td className="whitespace-nowrap">{tgl(r.tanggalTerima)}</td>
-                  <td>{r.pengirim}</td>
-                  <td>
+                  <td data-label="Diterima" className="whitespace-nowrap">{tgl(r.tanggalTerima)}</td>
+                  <td data-label="Pengirim">{r.pengirim}</td>
+                  <td className="td-title">
                     <Link href={`/surat-masuk/${r.id}`} className="font-medium hover:underline">{r.perihal}</Link>
                     <div className="text-xs text-slate-500">{r.nomorSurat}</div>
                   </td>
-                  <td><Badge value={r.sifat} /></td>
-                  <td><Badge value={r.status} /></td>
-                  <td className="text-center">{r._count.disposisi}</td>
+                  <td data-label="Sifat"><Badge value={r.sifat} /></td>
+                  <td data-label="Status"><Badge value={r.status} /></td>
+                  <td data-label="Disposisi" className="text-center">{r._count.disposisi}</td>
                 </tr>
               ))}
             </tbody>

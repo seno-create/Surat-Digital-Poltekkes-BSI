@@ -62,32 +62,32 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {error === "akses" && (
         <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">Anda tidak memiliki akses ke halaman tersebut.</div>
       )}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:gap-4 xl:grid-cols-3">
         {stat.map((s) => (
           <Link key={s.label} href={s.href} className={`card transition hover:shadow-md ${s.warn ? "border-red-300 bg-red-50" : ""}`}>
-            <p className="text-sm text-slate-500">{s.label}</p>
-            <p className={`mt-1 text-3xl font-bold ${s.warn ? "text-red-600" : "text-brand-700"}`}>{s.value}</p>
+            <p className="text-xs leading-snug text-slate-500 sm:text-sm">{s.label}</p>
+            <p className={`mt-1 text-2xl font-bold sm:text-3xl ${s.warn ? "text-red-600" : "text-brand-700"}`}>{s.value}</p>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-5">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-5">
         <div className="card lg:col-span-3">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Volume Surat {tahun}</h2>
             <div className="flex gap-3 text-xs text-slate-600">
               <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-brand-600" /> Masuk</span>
               <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-amber-400" /> Keluar</span>
             </div>
           </div>
-          <div className="flex h-48 items-end gap-1.5">
+          <div className="flex h-44 items-end gap-0.5 sm:h-48 sm:gap-1.5">
             {BULAN.map((b, i) => (
               <div key={b} className="flex flex-1 flex-col items-center gap-1">
-                <div className="flex h-40 w-full items-end justify-center gap-0.5">
+                <div className="flex h-36 w-full items-end sm:h-40 justify-center gap-0.5">
                   <div className="w-1/2 rounded-t bg-brand-600" style={{ height: `${(bulanSM[i] / max) * 100}%` }} title={`Masuk ${b}: ${bulanSM[i]}`} />
                   <div className="w-1/2 rounded-t bg-amber-400" style={{ height: `${(bulanSK[i] / max) * 100}%` }} title={`Keluar ${b}: ${bulanSK[i]}`} />
                 </div>
-                <span className="text-[10px] text-slate-500">{b.slice(0, 3)}</span>
+                <span className="text-[9px] text-slate-500 sm:text-[10px]">{b.slice(0, 3)}</span>
               </div>
             ))}
           </div>
@@ -101,7 +101,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               {disposisiSaya.map((d) => (
                 <li key={d.id} className="py-2 text-sm">
                   <Link href={`/surat-masuk/${d.suratMasukId}`} className="font-medium text-brand-700 hover:underline">{d.suratMasuk.perihal}</Link>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-slate-500">
                     <span>dari {d.dari.nama}{d.batasWaktu && ` · batas ${tgl(d.batasWaktu)}`}</span>
                     <Badge value={d.status} />
                   </div>

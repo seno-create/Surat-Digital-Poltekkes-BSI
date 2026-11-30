@@ -10,7 +10,7 @@ export function TanggapanForm({ d }: { d: Disposisi }) {
         <label className="lbl">Tanggapan / Laporan Tindak Lanjut</label>
         <textarea name="tanggapan" rows={3} className="input" defaultValue={d.tanggapan ?? ""} />
       </div>
-      <div className="flex gap-2">
+      <div className="actions">
         <SubmitButton name="status" value="DIPROSES" className="btn-secondary">Tandai Sedang Diproses</SubmitButton>
         <SubmitButton name="status" value="SELESAI">Tandai Selesai</SubmitButton>
       </div>

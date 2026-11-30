@@ -2,6 +2,7 @@ import type { Jabatan, Unit, User } from "@prisma/client";
 import { ActionForm, SubmitButton } from "@/components/client";
 import { ROLE_LABEL } from "@/lib/auth";
 import { buatDisposisi } from "./actions";
+import { PilihPenerima, type Penerima } from "./pilih-penerima";
 
 export const INSTRUKSI = [
   "Untuk diketahui",
@@ -16,27 +17,29 @@ export const INSTRUKSI = [
 
 type Kandidat = User & { jabatan: Jabatan | null; unit: Unit | null };
 
+const GRUP_ROLE: Record<string, string> = { PIMPINAN: "Pimpinan", KEPALA_UNIT: "Kepala Bagian / Unit", STAF: "Staf & Dosen", ADMIN: "Admin / TU" };
+
 export function DisposisiForm({ suratMasukId, kandidat, pimpinan = false }: { suratMasukId: string; kandidat: Kandidat[]; pimpinan?: boolean }) {
+  // Hanya data yang perlu ditampilkan yang dikirim ke browser
+  const daftar: Penerima[] = kandidat.map((k) => ({
+    id: k.id,
+    nama: k.nama,
+    ket: [k.jabatan?.nama ?? ROLE_LABEL[k.role], k.unit?.nama].filter(Boolean).join(" · "),
+    grup: k.role === "PIMPINAN" ? "Pimpinan" : k.unit ? k.unit.nama : GRUP_ROLE[k.role],
+    adaWa: !!k.noHp,
+  }));
+  const urutan = (g: string) => (g === "Pimpinan" ? 0 : g === GRUP_ROLE.KEPALA_UNIT ? 2 : g === GRUP_ROLE.STAF ? 3 : 1);
+  daftar.sort((a, b) => urutan(a.grup) - urutan(b.grup) || a.grup.localeCompare(b.grup) || a.nama.localeCompare(b.nama));
+  // Kelompok kecil (≤ 25 orang) langsung terbuka; kelompok besar dibuka saat diketuk atau dicari
+  const ukuran = new Map<string, number>();
+  daftar.forEach((d) => ukuran.set(d.grup, (ukuran.get(d.grup) ?? 0) + 1));
+  const grupAwal = [...ukuran].filter(([, n]) => n <= 25).map(([g]) => g);
   return (
     <ActionForm action={buatDisposisi} className="space-y-4">
       <input type="hidden" name="suratMasukId" value={suratMasukId} />
       <div>
         <p className="lbl">Diteruskan kepada *</p>
-        <div className="grid max-h-72 gap-1 overflow-y-auto sm:max-h-56 rounded-md border border-slate-200 p-2 sm:grid-cols-2">
-          {kandidat.map((k) => (
-            <label key={k.id} className="flex items-start gap-3 rounded-md px-2 py-2 text-sm hover:bg-slate-50 sm:gap-2 sm:px-1 sm:py-1">
-              <input type="checkbox" name="kepadaId" value={k.id} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600 sm:mt-1 sm:h-4 sm:w-4" />
-              <span>
-                {k.nama}
-                <span className="block text-xs text-slate-500">
-                  {k.jabatan?.nama ?? ROLE_LABEL[k.role]}
-                  {k.unit ? ` · ${k.unit.nama}` : ""}
-                  {!k.noHp && <span className="text-amber-600"> · no. WA belum diisi</span>}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
+        <PilihPenerima daftar={daftar} grupAwal={grupAwal} />
       </div>
       <div>
         <p className="lbl">Instruksi *</p>

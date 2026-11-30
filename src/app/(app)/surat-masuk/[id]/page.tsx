@@ -242,7 +242,7 @@ export default async function Page({
 
       {bolehDisposisi && (
         <div id="disposisi" className="card mt-5 scroll-mt-20">
-          <h2 className="mb-3 font-semibold">{user.role === "ADMIN" ? "Teruskan ke Pimpinan" : "Buat / Teruskan Disposisi"}</h2>
+          <h2 className="mb-3 font-semibold">{user.role === "ADMIN" ? "Teruskan ke Pimpinan / Bagian" : "Buat / Teruskan Disposisi"}</h2>
           <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} />
         </div>
       )}

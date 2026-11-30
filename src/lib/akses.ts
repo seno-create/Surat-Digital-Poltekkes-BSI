@@ -13,11 +13,15 @@ export async function canViewSuratMasuk(user: SessionUser, id: string) {
   return n > 0;
 }
 
-/** Role tujuan yang boleh menerima disposisi dari role tertentu (berjenjang). */
+/**
+ * Role tujuan yang boleh menerima disposisi dari role tertentu.
+ * TU dan pimpinan dapat mendisposisikan ke semua bagian dan pegawai aktif;
+ * kepala unit ke kepala unit lain dan staf; staf tidak meneruskan.
+ */
 export const TUJUAN_DISPOSISI: Record<Role, Role[]> = {
-  ADMIN: ["PIMPINAN"],
-  PIMPINAN: ["KEPALA_UNIT", "STAF"],
-  KEPALA_UNIT: ["STAF"],
+  ADMIN: ["PIMPINAN", "KEPALA_UNIT", "STAF"],
+  PIMPINAN: ["PIMPINAN", "KEPALA_UNIT", "STAF"],
+  KEPALA_UNIT: ["KEPALA_UNIT", "STAF"],
   STAF: [],
 };
 
@@ -29,8 +33,6 @@ export async function kandidatTujuanDisposisi(user: SessionUser) {
       aktif: true,
       role: { in: roles },
       id: { not: user.id },
-      // Kepala unit hanya ke staf di unitnya sendiri (bila unit diisi)
-      ...(user.role === "KEPALA_UNIT" && user.unitId ? { unitId: user.unitId } : {}),
     },
     include: { jabatan: true, unit: true },
     orderBy: [{ role: "asc" }, { nama: "asc" }],

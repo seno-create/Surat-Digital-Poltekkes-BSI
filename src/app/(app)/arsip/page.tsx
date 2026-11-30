@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       suratMasukScope(user),
       { tahun },
       sp.klasifikasiId ? { klasifikasiId: sp.klasifikasiId } : {},
-      q ? { OR: [{ perihal: { contains: q, mode: "insensitive" } }, { pengirim: { contains: q, mode: "insensitive" } }, { nomorSurat: { contains: q, mode: "insensitive" } }, { nomorAgenda: { contains: q, mode: "insensitive" } }, { ringkasan: { contains: q, mode: "insensitive" } }] } : {},
+      q ? { OR: [{ perihal: { contains: q, mode: "insensitive" } }, { pengirim: { contains: q, mode: "insensitive" } }, { nomorSurat: { contains: q, mode: "insensitive" } }, { nomorAgenda: { contains: q, mode: "insensitive" } }] } : {},
     ],
   };
   const skWhere: Prisma.SuratKeluarWhereInput = {

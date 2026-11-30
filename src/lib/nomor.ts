@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 const ROMAWI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /** Naikkan counter secara atomik di dalam transaksi dan kembalikan nilai baru. */
-export async function nextCounter(tx: Prisma.TransactionClient, key: string): Promise<number> {
+export async function nextCounter(tx: Pick<Prisma.TransactionClient, "$queryRaw">, key: string): Promise<number> {
   const rows = await tx.$queryRaw<{ value: number }[]>`
     INSERT INTO "Counter" ("key", "value") VALUES (${key}, 1)
     ON CONFLICT ("key") DO UPDATE SET "value" = "Counter"."value" + 1

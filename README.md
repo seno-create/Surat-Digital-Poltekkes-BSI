@@ -135,6 +135,14 @@ Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan 
 - **Cetak**: halaman cetak menyesuaikan lebar HP, tetapi hasil cetak/PDF tetap ukuran A4.
 - Uji minimal di lebar 360px: tidak boleh ada geser ke samping.
 
+## Keamanan & enkripsi data
+
+- **Sudah ada**: HTTPS (Vercel), password di-hash bcrypt, database Supabase terenkripsi di disk (AES-256), file scan di Shared Drive privat dan hanya bisa dibuka lewat `/api/files/<id>` setelah cek login & hak akses, rahasia di Environment Variables Vercel (Sensitive).
+- **Enkripsi tingkat aplikasi (AES-256-GCM)** untuk: nomor WhatsApp, ringkasan surat masuk, catatan & tanggapan disposisi, isi surat keluar, catatan verifikasi. Diaktifkan dengan env `DATA_ENCRYPTION_KEY` (32 byte base64; halaman Pengaturan menyediakan kunci acak). Enkripsi/dekripsi otomatis lewat Prisma extension di `src/lib/prisma.ts`; kolom diatur di `src/lib/enkripsi.ts`.
+- Data lama dienkripsi dari **Pengaturan → Enkripsi data lama** (bisa unduh cadangan dulu). Aman dijalankan berulang.
+- Perihal, nomor surat, pengirim/tujuan **tidak** dienkripsi agar pencarian, arsip, penomoran, dan laporan tetap jalan.
+- **Simpan kunci di tempat aman.** Jika kunci hilang, data terenkripsi tidak bisa dibuka. Jangan mengganti kunci setelah data dienkripsi.
+
 ## WhatsApp
 
 Saat ini pengiriman WA manual dan gratis (tautan `wa.me`). Isi pesan dibuat di `src/lib/wa.ts` (`pesanDisposisi`, `pesanSelesai`). Untuk pengiriman otomatis lewat gateway (mis. Fonnte), tambahkan fungsi kirim di file yang sama dan panggil dari `src/app/(app)/disposisi/actions.ts`.

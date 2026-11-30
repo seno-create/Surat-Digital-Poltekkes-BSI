@@ -12,7 +12,7 @@ Aplikasi web pengelolaan **surat masuk, disposisi berjenjang, dan surat keluar**
 | **Arsip** | Pencarian gabungan surat masuk & keluar per tahun/klasifikasi, tautan langsung ke file. |
 | **Laporan** | Empat jenis: **Ringkasan** (rekap per bulan surat masuk, keluar, dan disposisi), **Surat Masuk**, **Surat Keluar**, dan **Disposisi** (kinerja tindak lanjut per penerima, keterlambatan, rata-rata waktu selesai). Periode cepat (bulan ini, bulan lalu, triwulan, semester, tahun) atau tanggal bebas, filter sifat/status/klasifikasi, **cetak** dengan kop berlogo, **export Excel** dan **PDF** berlogo. |
 | **Dashboard** | Statistik bulan/tahun berjalan, disposisi tertunda & terlambat, surat menunggu verifikasi, grafik volume surat per bulan. |
-| **Master Data** | Pengguna (role, unit, jabatan, aktif/nonaktif, reset password), unit kerja, jabatan, klasifikasi surat, template surat. |
+| **Master Data** | Pengguna (role, unit, jabatan, aktif/nonaktif, reset password), unit kerja, jabatan, klasifikasi surat, template surat. **Impor pegawai dari Excel/CSV** (nama, NIY, No. WhatsApp, jabatan; kolom lain diabaikan) dengan pratinjau dan pencocokan NIY/nama. |
 | **Audit Log** | Semua aksi penting (login, buat/ubah/hapus, disposisi, verifikasi, export) tercatat beserta pelaku & waktu. |
 
 ### Hak akses per role

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui";
@@ -17,7 +18,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const e = rows.find((r) => r.id === edit);
   return (
     <>
-      <PageHeader title="Pengguna" />
+      <PageHeader title="Pengguna">
+        <Link href="/master/pengguna/impor" className="btn-secondary">Impor dari Excel / CSV</Link>
+      </PageHeader>
       <ActionForm action={simpanPengguna} className="card mb-5" key={e?.id ?? "baru"}>
         <h2 className="mb-3 font-semibold">{e ? `Edit ${e.nama}` : "Tambah Pengguna"}</h2>
         {e && <input type="hidden" name="id" value={e.id} />}

@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/client";
 import { DisposisiForm } from "../../disposisi/form";
 import { TanggapanForm } from "../../disposisi/tanggapan-form";
 import { hapusSuratMasuk, ubahStatusSuratMasuk } from "../actions";
+import { tarikDisposisi } from "../../disposisi/actions";
 
 type Node = Disposisi & { dari: User; kepada: User; children: Node[] };
 
@@ -65,7 +66,7 @@ function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
                 </p>
               )}
               {(n.dariId === ctx.userId || (ctx.admin && n.status !== "SELESAI")) && (
-                <div className="mt-2">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   <WaButton
                     small
                     adaNomor={!!normalisasiNomor(n.kepada.noHp)}
@@ -74,6 +75,14 @@ function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
                     {n.status === "SELESAI" ? "WA" : "Kirim WA"} ke {n.kepada.nama}
                     {!normalisasiNomor(n.kepada.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
                   </WaButton>
+                  {n.children.length === 0 && (n.status === "BELUM_DIBACA" || n.status === "DIBACA") && (
+                    <form action={tarikDisposisi}>
+                      <input type="hidden" name="id" value={n.id} />
+                      <SubmitButton className="btn-secondary btn-sm" confirm={`Tarik disposisi untuk ${n.kepada.nama}? Disposisi ini akan dihapus dari riwayat. Anda bisa membuat disposisi baru sebagai revisi.`}>
+                        Tarik
+                      </SubmitButton>
+                    </form>
+                  )}
                 </div>
               )}
               {n.kepadaId === ctx.userId && n.status === "SELESAI" && (
@@ -135,6 +144,7 @@ export default async function Page({
     user.role === "ADMIN"
       ? await prisma.user.findMany({ where: { role: "PIMPINAN", aktif: true }, include: { jabatan: true }, orderBy: { nama: "asc" } })
       : [];
+  const sudahKirim = s.disposisi.some((d) => d.dariId === user.id);
   const bolehDisposisi =
     kandidat.length > 0 && (user.role === "ADMIN" || user.role === "PIMPINAN" || untukSaya.length > 0);
 
@@ -232,6 +242,9 @@ export default async function Page({
             {d.batasWaktu && <span className="text-slate-600"> · Batas waktu {tgl(d.batasWaktu)}</span>}
           </p>
           <TanggapanForm d={d} />
+          {bolehDisposisi && (
+            <a href="#disposisi" className="btn-secondary mt-3 w-full sm:w-auto">Teruskan ke bagian / pegawai lain ›</a>
+          )}
         </div>
       ))}
 
@@ -242,7 +255,16 @@ export default async function Page({
 
       {bolehDisposisi && (
         <div id="disposisi" className="card mt-5 scroll-mt-20">
-          <h2 className="mb-3 font-semibold">{user.role === "ADMIN" ? "Teruskan ke Pimpinan / Bagian" : "Buat / Teruskan Disposisi"}</h2>
+          <h2 className="font-semibold">
+            {sudahKirim ? "Tambah Disposisi" : user.role === "ADMIN" ? "Teruskan ke Pimpinan / Bagian" : untukSaya.length ? "Teruskan Disposisi" : "Buat Disposisi"}
+          </h2>
+          <p className="mb-3 text-sm text-slate-500">
+            {sudahKirim
+              ? "Surat ini sudah Anda disposisikan. Disposisi baru akan ditambahkan, dan disposisi sebelumnya tetap tercatat di riwayat. Untuk merevisi, tarik dulu disposisi yang belum dibaca lalu kirim yang baru."
+              : untukSaya.length
+                ? "Teruskan disposisi yang Anda terima ke bagian atau pegawai lain. Riwayat berantainya tercatat otomatis."
+                : "Pilih penerima, instruksi, dan catatan."}
+          </p>
           <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} />
         </div>
       )}

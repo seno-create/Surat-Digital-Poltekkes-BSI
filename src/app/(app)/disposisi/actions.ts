@@ -120,3 +120,19 @@ export async function tanggapiDisposisi(_: FormState, fd: FormData): Promise<For
     ],
   };
 }
+
+/** Tarik (batalkan) disposisi yang belum ditindaklanjuti, mis. untuk diganti dengan disposisi revisi. */
+export async function tarikDisposisi(fd: FormData) {
+  const user = await requireUser();
+  const id = str(fd.get("id"));
+  const d = await prisma.disposisi.findUnique({ where: { id }, include: { _count: { select: { turunan: true } }, kepada: true } });
+  if (!d) return;
+  const boleh = d.dariId === user.id || user.role === "ADMIN";
+  if (!boleh || d._count.turunan > 0 || d.status === "SELESAI" || d.status === "DIPROSES") return;
+  await prisma.disposisi.delete({ where: { id } });
+  const sisa = await prisma.disposisi.count({ where: { suratMasukId: d.suratMasukId } });
+  if (sisa === 0) await prisma.suratMasuk.update({ where: { id: d.suratMasukId }, data: { status: "BARU" } });
+  await audit(user.id, "TARIK_DISPOSISI", "Disposisi", id, { suratMasukId: d.suratMasukId, kepada: d.kepada.nama, instruksi: d.instruksi });
+  revalidatePath(`/surat-masuk/${d.suratMasukId}`);
+  revalidatePath("/disposisi");
+}

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { canViewSuratMasuk, kandidatTujuanDisposisi } from "@/lib/akses";
 import { tgl, tglJam } from "@/lib/format";
 import { Badge, Field, PageHeader, WaButton } from "@/components/ui";
-import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanSuratBaru, waLink } from "@/lib/wa";
 import { baseUrl } from "@/lib/url";
 import { SubmitButton } from "@/components/client";
 import { DisposisiForm } from "../../disposisi/form";
@@ -105,11 +105,11 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ msg?: string }>;
+  searchParams: Promise<{ msg?: string; baru?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const { msg } = await searchParams;
+  const { msg, baru } = await searchParams;
   if (!(await canViewSuratMasuk(user, id))) notFound();
 
   // Tandai disposisi untuk user ini sebagai dibaca
@@ -130,6 +130,11 @@ export default async function Page({
 
   const untukSaya = s.disposisi.filter((d) => d.kepadaId === user.id);
   const kandidat = await kandidatTujuanDisposisi(user);
+  const url = `${await baseUrl()}/surat-masuk/${id}`;
+  const pimpinan =
+    user.role === "ADMIN"
+      ? await prisma.user.findMany({ where: { role: "PIMPINAN", aktif: true }, include: { jabatan: true }, orderBy: { nama: "asc" } })
+      : [];
   const bolehDisposisi =
     kandidat.length > 0 && (user.role === "ADMIN" || user.role === "PIMPINAN" || untukSaya.length > 0);
 
@@ -151,6 +156,27 @@ export default async function Page({
       </PageHeader>
 
       {msg && <div className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{msg}</div>}
+
+      {user.role === "ADMIN" && pimpinan.length > 0 && (s.status === "BARU" || baru) && (
+        <div className={`card mb-5 ${baru ? "border-[#25D366] bg-emerald-50/50 ring-2 ring-[#25D366]/30" : ""}`}>
+          <h2 className="font-semibold">Beritahu Pimpinan lewat WhatsApp</h2>
+          <p className="mb-3 text-sm text-slate-600">
+            Kirim pemberitahuan bahwa surat ini siap didisposisi. Pesan berisi data surat dan tautan langsung ke form disposisi.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            {pimpinan.map((p) => (
+              <WaButton
+                key={p.id}
+                adaNomor={!!normalisasiNomor(p.noHp)}
+                href={waLink(p.noHp, pesanSuratBaru({ kepada: p.jabatan?.nama ? `${p.jabatan.nama} (${p.nama})` : p.nama, dari: user.name, surat: s, url: `${url}#disposisi` }))}
+              >
+                Kirim WA ke {p.nama}{p.jabatan ? ` (${p.jabatan.nama})` : ""}
+                {!normalisasiNomor(p.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
+              </WaButton>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="card lg:col-span-2">
@@ -211,11 +237,11 @@ export default async function Page({
 
       <div className="card mt-5">
         <h2 className="mb-3 font-semibold">Riwayat Disposisi</h2>
-        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url: `${await baseUrl()}/surat-masuk/${s.id}`, userName: user.name }} /> : <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
+        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url, userName: user.name }} /> : <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
       </div>
 
       {bolehDisposisi && (
-        <div className="card mt-5">
+        <div id="disposisi" className="card mt-5 scroll-mt-20">
           <h2 className="mb-3 font-semibold">{user.role === "ADMIN" ? "Teruskan ke Pimpinan" : "Buat / Teruskan Disposisi"}</h2>
           <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} />
         </div>

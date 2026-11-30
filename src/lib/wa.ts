@@ -74,3 +74,24 @@ export function pesanSelesai(p: { kepada: string; dari: string; surat: SuratRing
   ];
   return baris.join("\n");
 }
+
+export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRingkas & { tanggalTerima: Date; ringkasan?: string | null }; url: string }) {
+  const baris = [
+    `*SURAT MASUK BARU – MOHON DISPOSISI*`,
+    `Yth. ${p.kepada}`,
+    ``,
+    `No. Agenda : ${p.surat.nomorAgenda}`,
+    `No. Surat  : ${p.surat.nomorSurat}`,
+    `Asal Surat : ${p.surat.pengirim}`,
+    `Perihal    : *${p.surat.perihal}*`,
+    `Sifat      : ${label(p.surat.sifat)}`,
+    `Diterima   : ${tgl(p.surat.tanggalTerima)}`,
+    ...(p.surat.ringkasan ? [``, `Ringkasan: ${p.surat.ringkasan}`] : []),
+    ``,
+    `Mohon arahan/disposisi Bapak/Ibu melalui tautan berikut:`,
+    p.url,
+    ``,
+    `Dari: ${p.dari}`,
+  ];
+  return baris.join("\n");
+}

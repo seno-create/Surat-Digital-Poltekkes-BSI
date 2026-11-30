@@ -49,3 +49,21 @@ export function suratKeluarScope(user: SessionUser): Prisma.SuratKeluarWhereInpu
     };
   return { createdById: user.id };
 }
+
+/**
+ * Surat masuk yang menunggu tindakan user:
+ * - Pimpinan: surat baru yang belum didisposisi, atau disposisi untuknya yang belum diteruskan/diselesaikan.
+ * - Admin/TU: surat baru yang belum diteruskan ke pimpinan.
+ * Role lain: null (pakai menu Disposisi Saya).
+ */
+export function menungguDisposisiWhere(user: SessionUser): Prisma.SuratMasukWhereInput | null {
+  if (user.role === "PIMPINAN")
+    return {
+      OR: [
+        { status: "BARU", disposisi: { none: {} } },
+        { disposisi: { some: { kepadaId: user.id, status: { not: "SELESAI" }, turunan: { none: {} } } } },
+      ],
+    };
+  if (user.role === "ADMIN") return { status: "BARU", disposisi: { none: {} } };
+  return null;
+}

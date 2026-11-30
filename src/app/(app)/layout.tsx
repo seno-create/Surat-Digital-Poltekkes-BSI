@@ -1,25 +1,28 @@
 import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { menungguDisposisiWhere, suratMasukScope } from "@/lib/akses";
 import { MobileNav, Sidebar, type NavGroup } from "@/components/nav";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [disposisiBaru, menungguVerif] = await Promise.all([
+  const menungguWhere = menungguDisposisiWhere(user);
+  const [disposisiBaru, menungguVerif, menungguDispo] = await Promise.all([
     prisma.disposisi.count({ where: { kepadaId: user.id, status: "BELUM_DIBACA" } }),
     user.role === "PIMPINAN" || user.role === "KEPALA_UNIT" || user.role === "ADMIN"
       ? prisma.suratKeluar.count({
           where: { status: "MENUNGGU_VERIFIKASI", ...(user.role === "ADMIN" ? {} : { verifikatorId: user.id }) },
         })
       : Promise.resolve(0),
+    menungguWhere ? prisma.suratMasuk.count({ where: { AND: [suratMasukScope(user), menungguWhere] } }) : Promise.resolve(0),
   ]);
 
   const groups: NavGroup[] = [
     {
       items: [
         { href: "/", label: "Dashboard" },
-        { href: "/surat-masuk", label: "Surat Masuk" },
+        { href: "/surat-masuk", label: "Surat Masuk", badge: menungguDispo },
         { href: "/disposisi", label: "Disposisi Saya", badge: disposisiBaru },
         { href: "/surat-keluar", label: "Surat Keluar", badge: menungguVerif },
         { href: "/arsip", label: "Arsip" },

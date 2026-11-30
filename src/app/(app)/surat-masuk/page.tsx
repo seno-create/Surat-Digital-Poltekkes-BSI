@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { Prisma, Sifat, StatusSuratMasuk } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { suratMasukScope } from "@/lib/akses";
+import { menungguDisposisiWhere, suratMasukScope } from "@/lib/akses";
 import { tgl, parseDate } from "@/lib/format";
 import { Badge, Empty, PageHeader, Pagination } from "@/components/ui";
 
 const PER_PAGE = 20;
 
-type SP = { q?: string; sifat?: string; status?: string; dari?: string; sampai?: string; page?: string };
+type SP = { q?: string; sifat?: string; status?: string; dari?: string; sampai?: string; page?: string; menunggu?: string };
 
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireUser();
@@ -17,9 +17,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const dari = parseDate(sp.dari ?? null);
   const sampai = parseDate(sp.sampai ?? null);
 
+  const menungguWhere = menungguDisposisiWhere(user);
+  const menunggu = !!sp.menunggu && !!menungguWhere;
+  const labelMenunggu = user.role === "ADMIN" ? "Belum diteruskan ke pimpinan" : "Menunggu disposisi saya";
   const where: Prisma.SuratMasukWhereInput = {
     AND: [
       suratMasukScope(user),
+      menunggu ? menungguWhere! : {},
       sp.q
         ? {
             OR: [
@@ -49,11 +53,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <PageHeader title="Surat Masuk">
+      <PageHeader title={menunggu ? `Surat Masuk · ${labelMenunggu}` : "Surat Masuk"}>
+        {menungguWhere && (
+          <Link href={menunggu ? "/surat-masuk" : "/surat-masuk?menunggu=1"} className={menunggu ? "btn-primary" : "btn-secondary"}>
+            {menunggu ? "✓ " : ""}{labelMenunggu}
+          </Link>
+        )}
         {user.role === "ADMIN" && <Link href="/surat-masuk/baru" className="btn-primary">+ Catat Surat Masuk</Link>}
       </PageHeader>
 
       <form className="card mb-4 grid grid-cols-2 gap-3 sm:grid-cols-6 sm:items-end">
+        {menunggu && <input type="hidden" name="menunggu" value="1" />}
         <input name="q" defaultValue={sp.q} placeholder="Cari perihal, pengirim, nomor..." className="input col-span-2" />
         <select name="sifat" defaultValue={sp.sifat ?? ""} className="input">
           <option value="">Semua sifat</option>

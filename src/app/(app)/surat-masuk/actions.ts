@@ -75,7 +75,7 @@ export async function simpanSuratMasuk(_: FormState, fd: FormData): Promise<Form
   }
   await audit(user.id, "CREATE", "SuratMasuk", surat.id, { nomorAgenda: surat.nomorAgenda });
   revalidatePath("/surat-masuk");
-  redirect(`/surat-masuk/${surat.id}?msg=${encodeURIComponent("Surat masuk tersimpan dengan nomor agenda " + surat.nomorAgenda + uploadMsg)}`);
+  redirect(`/surat-masuk/${surat.id}?baru=1&msg=${encodeURIComponent("Surat masuk tersimpan dengan nomor agenda " + surat.nomorAgenda + uploadMsg)}`);
 }
 
 export async function ubahSuratMasuk(_: FormState, fd: FormData): Promise<FormState> {

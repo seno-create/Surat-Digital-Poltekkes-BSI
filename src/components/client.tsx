@@ -56,10 +56,10 @@ export function LogoutButton() {
   );
 }
 
-export function PrintButton() {
+export function PrintButton({ label = "Cetak / Simpan PDF" }: { label?: string }) {
   return (
-    <button className="btn-primary no-print" onClick={() => window.print()}>
-      Cetak / Simpan PDF
+    <button type="button" className="btn-primary no-print" onClick={() => window.print()}>
+      {label}
     </button>
   );
 }

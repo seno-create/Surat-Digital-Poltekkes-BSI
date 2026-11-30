@@ -34,7 +34,7 @@
  * <td> tanpa data-label tampil penuh (judul kartu); .td-title dipindah ke atas;
  * .td-actions berisi tombol. Ditaruh di luar @layer agar menang atas utilitas.
  */
-@media (max-width: 1023.98px) {
+@media screen and (max-width: 1023.98px) {
   .tbl-cards thead { display: none; }
   .tbl-cards, .tbl-cards tbody { display: block; width: 100%; }
   .tbl-cards tr {
@@ -81,6 +81,7 @@
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 
 @media print {
+  @page { margin: 12mm; }
   .no-print { display: none !important; }
   body { background: white !important; }
   main { padding: 0 !important; }

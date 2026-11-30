@@ -5,6 +5,7 @@ import { suratKeluarScope } from "@/lib/akses";
 import { label, tgl } from "@/lib/format";
 import { isiTemplate } from "@/lib/template";
 import { PrintButton } from "@/components/client";
+import { Kop } from "@/components/ui";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -25,10 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           DRAFT
         </div>
       )}
-      <div className="border-b-4 border-double border-black pb-2 text-center">
-        <p className="text-[12pt] font-bold uppercase sm:text-[14pt] print:text-[14pt]">{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
-        <p className="text-[10pt]">{process.env.INSTANSI_ALAMAT || ""}</p>
-      </div>
+      <Kop judulClass="text-[12pt] sm:text-[14pt] print:text-[14pt]" alamatClass="text-[10pt]" />
       <table className="mt-5">
         <tbody>
           <tr><td className="whitespace-nowrap pr-3 align-top">Nomor</td><td>: {s.nomorSurat ?? "........"}</td></tr>

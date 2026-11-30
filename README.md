@@ -10,7 +10,7 @@ Aplikasi web pengelolaan **surat masuk, disposisi berjenjang, dan surat keluar**
 | **Disposisi** | Berjenjang: TU → Pimpinan → Kepala Unit → Staf. Pilihan instruksi baku + instruksi bebas, batas waktu, status (belum dibaca/dibaca/diproses/selesai), tanggapan, riwayat berbentuk pohon, penanda lewat batas waktu, **cetak lembar disposisi**. Surat otomatis berstatus *Selesai* saat semua disposisi ujung selesai. |
 | **Surat Keluar** | Konsep dari template (placeholder `{{perihal}}`, `{{tanggal}}`, dll.), ajukan ke verifikator (pimpinan/kepala unit), setujui/revisi/tolak, **nomor surat otomatis** saat disetujui menurut klasifikasi & unit (format bisa diatur), tracking riwayat, pratinjau/cetak dengan kop, unggah scan bertanda tangan, tandai terkirim. |
 | **Arsip** | Pencarian gabungan surat masuk & keluar per tahun/klasifikasi, tautan langsung ke file. |
-| **Laporan** | Rekap per periode (per sifat, status, klasifikasi), **export Excel** (.xlsx, dengan sheet rekap) dan **export PDF**. |
+| **Laporan** | Empat jenis: **Ringkasan** (rekap per bulan surat masuk, keluar, dan disposisi), **Surat Masuk**, **Surat Keluar**, dan **Disposisi** (kinerja tindak lanjut per penerima, keterlambatan, rata-rata waktu selesai). Periode cepat (bulan ini, bulan lalu, triwulan, semester, tahun) atau tanggal bebas, filter sifat/status/klasifikasi, **cetak** dengan kop berlogo, **export Excel** dan **PDF** berlogo. |
 | **Dashboard** | Statistik bulan/tahun berjalan, disposisi tertunda & terlambat, surat menunggu verifikasi, grafik volume surat per bulan. |
 | **Master Data** | Pengguna (role, unit, jabatan, aktif/nonaktif, reset password), unit kerja, jabatan, klasifikasi surat, template surat. |
 | **Audit Log** | Semua aksi penting (login, buat/ubah/hapus, disposisi, verifikasi, export) tercatat beserta pelaku & waktu. |
@@ -134,6 +134,10 @@ Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan 
 - **Form & tombol**: kelas `.input` dan `.btn-*` sudah setinggi ±44px dan berhuruf 16px di HP (mencegah zoom otomatis di iPhone). Bungkus tombol aksi dengan kelas `actions` agar melebar penuh di HP.
 - **Cetak**: halaman cetak menyesuaikan lebar HP, tetapi hasil cetak/PDF tetap ukuran A4.
 - Uji minimal di lebar 360px: tidak boleh ada geser ke samping.
+
+## Logo
+
+Logo instansi ada di `public/logo.png` (halaman login, header, menu, kop cetak) dan `src/lib/logo.ts` (PDF dan Excel). Ikon tab browser: `src/app/icon.png` dan `src/app/apple-icon.png`. Untuk mengganti logo, ganti ketiga lokasi tersebut.
 
 ## Catatan teknis
 

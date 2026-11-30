@@ -77,3 +77,33 @@ export function Field({ label: l, children }: { label: string; children: React.R
 export function Empty({ text = "Belum ada data." }: { text?: string }) {
   return <p className="py-8 text-center text-sm text-slate-500">{text}</p>;
 }
+
+/** Logo instansi. Berbentuk lingkaran dengan latar putih agar terlihat di latar gelap. */
+export function Logo({ size = 36, className = "" }: { size?: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/logo.png"
+      alt="Logo Poltekkes Bhakti Setya Indonesia"
+      width={size}
+      height={size}
+      className={`shrink-0 rounded-full bg-white ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+/** Kop surat dengan logo, untuk halaman cetak. */
+export function Kop({ judulClass = "text-base", alamatClass = "" }: { judulClass?: string; alamatClass?: string }) {
+  return (
+    <div className="flex items-center gap-3 border-b-4 border-double border-black pb-2 sm:gap-4">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.png" alt="Logo" className="h-14 w-14 shrink-0 sm:h-20 sm:w-20 print:h-20 print:w-20" />
+      <div className="min-w-0 flex-1 text-center">
+        <p className={`font-bold uppercase ${judulClass}`}>{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
+        <p className={alamatClass}>{process.env.INSTANSI_ALAMAT || ""}</p>
+      </div>
+      <div className="hidden w-20 shrink-0 sm:block print:block" />
+    </div>
+  );
+}

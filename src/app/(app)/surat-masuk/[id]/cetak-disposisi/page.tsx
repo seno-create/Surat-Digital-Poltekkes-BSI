@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { canViewSuratMasuk } from "@/lib/akses";
 import { tgl } from "@/lib/format";
 import { PrintButton } from "@/components/client";
+import { Kop } from "@/components/ui";
 import { INSTRUKSI } from "../../../disposisi/form";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -29,10 +30,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <PrintButton />
     </div>
     <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[12px] text-black shadow sm:p-8 sm:text-[13px] print:p-0 print:text-[13px] print:shadow-none">
-      <div className="border-b-4 border-double border-black pb-2 text-center">
-        <p className="text-base font-bold uppercase">{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
-        <p>{process.env.INSTANSI_ALAMAT || ""}</p>
-      </div>
+      <Kop />
       <h1 className="my-3 text-center text-base font-bold underline">LEMBAR DISPOSISI</h1>
       <table className="w-full border-collapse border border-black [&_td]:border [&_td]:border-black [&_td]:p-1.5">
         <tbody>

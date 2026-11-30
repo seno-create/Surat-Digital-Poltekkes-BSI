@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoutButton } from "./client";
+import { Logo } from "./ui";
 
 export type NavItem = { href: string; label: string; badge?: number };
 export type NavGroup = { title?: string; items: NavItem[] };
@@ -59,9 +60,12 @@ function UserBox({ name, role }: { name: string; role: string }) {
 export function Sidebar({ groups, name, role, instansi }: { groups: NavGroup[]; name: string; role: string; instansi: string }) {
   return (
     <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-brand-800 px-3 py-5 text-white lg:flex">
-      <div className="mb-6 px-3">
-        <p className="text-sm font-bold leading-tight">Persuratan Dinas</p>
-        <p className="text-xs text-brand-100/80">{instansi}</p>
+      <div className="mb-6 flex items-center gap-2.5 px-2">
+        <Logo size={44} />
+        <div className="min-w-0">
+          <p className="text-sm font-bold leading-tight">Persuratan Dinas</p>
+          <p className="text-xs leading-snug text-brand-100/80">{instansi}</p>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto">
         <Nav groups={groups} />
@@ -125,6 +129,7 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
           <Ikon k="menu" />
           {totalBadge > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-brand-800" />}
         </button>
+        <Logo size={34} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{halaman?.label ?? "Persuratan Dinas"}</p>
           <p className="truncate text-[11px] text-brand-100/80">{instansi}</p>
@@ -139,8 +144,9 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="mb-4 flex items-start justify-between px-3">
-            <div>
+          <div className="mb-4 flex items-start justify-between gap-2 px-2">
+            <Logo size={44} />
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold leading-tight">Persuratan Dinas</p>
               <p className="text-xs text-brand-100/80">{instansi}</p>
             </div>

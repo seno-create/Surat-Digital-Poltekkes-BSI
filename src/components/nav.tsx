@@ -59,7 +59,7 @@ function UserBox({ name, role }: { name: string; role: string }) {
 /** Sidebar tetap untuk layar besar (≥1024px). */
 export function Sidebar({ groups, name, role, instansi }: { groups: NavGroup[]; name: string; role: string; instansi: string }) {
   return (
-    <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-brand-800 px-3 py-5 text-white lg:flex">
+    <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col glass-dark border-r border-white/10 px-3 py-5 text-white lg:flex">
       <div className="mb-6 flex items-center gap-2.5 px-2">
         <Logo size={44} />
         <div className="min-w-0">
@@ -119,7 +119,7 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
 
   return (
     <>
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 bg-brand-800 px-3 text-white shadow lg:hidden">
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 glass-dark border-b border-white/10 px-3 text-white shadow-lg shadow-black/10 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -138,9 +138,9 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
 
       {/* Laci menu */}
       <div className={`no-print fixed inset-0 z-40 lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
-        <div className={`absolute inset-0 bg-black/40 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
+        <div className={`absolute inset-0 bg-slate-900/30 backdrop-blur-[2px] transition-opacity ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
         <aside
-          className={`absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-brand-800 px-3 pt-4 text-white shadow-xl transition-transform duration-200 pb-safe ${
+          className={`absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col glass-dark px-3 pt-4 text-white shadow-xl transition-transform duration-200 pb-safe ${
             open ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -164,7 +164,7 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
       </div>
 
       {/* Navigasi bawah */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur pb-safe lg:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-white/70 glass-bar shadow-[0_-6px_20px_-12px_rgb(10_74_60/0.25)] pb-safe lg:hidden">
         <ul className="grid grid-cols-5">
           {utama.map((it) => {
             const active = isActive(path, it.href);

@@ -135,6 +135,13 @@ Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan 
 - **Cetak**: halaman cetak menyesuaikan lebar HP, tetapi hasil cetak/PDF tetap ukuran A4.
 - Uji minimal di lebar 360px: tidak boleh ada geser ke samping.
 
+### Gaya kaca (glassmorphism)
+
+- Latar gradien lembut dipasang lewat kelas `app-bg` di `<body>` (`src/app/layout.tsx`, `globals.css`).
+- Semua `.card` berupa kaca buram (putih transparan + `backdrop-filter: blur`). Sidebar, header HP, dan laci memakai `.glass-dark`; navigasi bawah memakai `.glass-bar`; tombol kaca `.btn-glass`.
+- Fallback: browser tanpa `backdrop-filter` dan pengguna dengan "kurangi transparansi" otomatis mendapat kartu putih pekat. Saat dicetak, kartu kembali putih polos.
+- Kartu berwarna (peringatan, kuning "menunggu") cukup ditimpa dengan utilitas, mis. `!bg-amber-50/75 !border-amber-200`.
+
 ## Keamanan & enkripsi data
 
 - **Sudah ada**: HTTPS (Vercel), password di-hash bcrypt, database Supabase terenkripsi di disk (AES-256), file scan di Shared Drive privat dan hanya bisa dibuka lewat `/api/files/<id>` setelah cek login & hak akses, rahasia di Environment Variables Vercel (Sensitive).

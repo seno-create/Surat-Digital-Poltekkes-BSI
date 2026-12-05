@@ -3,6 +3,7 @@
 import { signOut } from "next-auth/react";
 import { useFormStatus } from "react-dom";
 import { useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { WaButton } from "./ui";
 
 export function SubmitButton({
@@ -78,7 +79,20 @@ export function ActionForm({
   children: React.ReactNode;
   className?: string;
 }) {
-  const [state, formAction] = useActionState(action, undefined);
+  // Bila request gagal (mis. file terlalu besar ditolak server, atau koneksi putus),
+  // tampilkan pesan di form alih-alih membuat seluruh halaman "Application error".
+  const [state, formAction] = useActionState(async (prev: FormState, fd: FormData): Promise<FormState> => {
+    try {
+      return await action(prev, fd);
+    } catch (e) {
+      unstable_rethrow(e); // redirect/notFound dari server tetap diteruskan
+      console.error(e);
+      const pesan = e instanceof Error ? e.message : String(e);
+      if (/too large|payload|413|body exceeded/i.test(pesan))
+        return { error: "File terlalu besar untuk diunggah (maks 4 MB). Kecilkan file atau pilih file lain, lalu simpan lagi." };
+      return { error: "Gagal menyimpan. Periksa koneksi internet lalu coba lagi. Bila tetap gagal, hubungi admin." };
+    }
+  }, undefined);
   return (
     <form action={formAction} className={className}>
       {state?.error && (

@@ -7,6 +7,7 @@ import { inputDate, tgl, tglJam, todayJakarta } from "@/lib/format";
 import { isiTemplate } from "@/lib/template";
 import { Badge, Field, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/client";
+import { FileScanInput } from "@/components/file-scan";
 import { hapusSuratKeluar, kirimSuratKeluar, verifikasiSuratKeluar } from "../actions";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
@@ -93,10 +94,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h2 className="mb-3 font-semibold">{s.status === "TERKIRIM" ? "Perbarui Arsip" : "Tandai Terkirim"}</h2>
               <ActionForm action={kirimSuratKeluar} className="space-y-3">
                 <input type="hidden" name="id" value={s.id} />
-                <div>
-                  <label className="lbl">Scan surat bertanda tangan (opsional, maks 4 MB)</label>
-                  <input type="file" name="file" accept="application/pdf,image/*" className="input py-1.5" />
-                </div>
+                <FileScanInput label="Scan surat bertanda tangan (opsional, maks 4 MB)" />
                 <div>
                   <label className="lbl">Catatan pengiriman</label>
                   <input name="catatan" className="input" placeholder="mis. dikirim via email / ekspedisi" />

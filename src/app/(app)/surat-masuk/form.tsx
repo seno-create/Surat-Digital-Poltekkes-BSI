@@ -1,5 +1,6 @@
 import type { Klasifikasi, SuratMasuk } from "@prisma/client";
 import { ActionForm, SubmitButton, type FormState } from "@/components/client";
+import { FileScanInput } from "@/components/file-scan";
 import { inputDate, todayJakarta } from "@/lib/format";
 
 export function SuratMasukForm({
@@ -57,11 +58,10 @@ export function SuratMasukForm({
           <label className="lbl">Lampiran</label>
           <input name="lampiran" className="input" placeholder="mis. 1 berkas" defaultValue={data?.lampiran ?? ""} />
         </div>
-        <div>
-          <label className="lbl">Scan Surat (PDF/JPG/PNG, maks 4 MB)</label>
-          <input type="file" name="file" accept="application/pdf,image/*" className="input py-1.5" />
-          {data?.fileName && <p className="mt-1 text-xs text-slate-500">File saat ini: {data.fileName}. Unggah baru untuk mengganti.</p>}
-        </div>
+        <FileScanInput
+          label="Scan Surat (PDF/JPG/PNG, maks 4 MB)"
+          hint={data?.fileName && <p className="mt-1 text-xs text-slate-500">File saat ini: {data.fileName}. Unggah baru untuk mengganti.</p>}
+        />
         <div className="sm:col-span-2">
           <label className="lbl">Ringkasan Isi</label>
           <textarea name="ringkasan" rows={3} className="input" defaultValue={data?.ringkasan ?? ""} />

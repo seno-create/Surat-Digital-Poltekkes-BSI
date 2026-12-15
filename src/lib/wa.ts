@@ -38,8 +38,20 @@ type SuratRingkas = { nomorAgenda: string; nomorSurat: string; pengirim: string;
 type DisposisiRingkas = { instruksi: string; catatan: string | null; batasWaktu: Date | null; tanggapan?: string | null };
 
 /** Baris info login: username aplikasi (password tidak bisa ditampilkan karena tersimpan terenkripsi/hash). */
+/** Kontak Admin/TU untuk reset password (bisa diganti lewat env ADMIN_TU_NAMA & ADMIN_TU_WA). */
+const ADMIN_TU_NAMA = process.env.ADMIN_TU_NAMA || "Ibu Lucy Chandrayanti, S.T.";
+const ADMIN_TU_WA = process.env.ADMIN_TU_WA || "6281326784233";
+
 function infoLogin(username?: string | null) {
-  return username ? [``, `*Login aplikasi*`, `Username : ${username}`, `Password : password akun Anda (lupa? hubungi Admin/TU untuk reset)`] : [];
+  return username
+    ? [
+        ``,
+        `*Login aplikasi*`,
+        `Username : ${username}`,
+        `Password : password akun Anda`,
+        `Lupa password? Hubungi Admin/TU ${ADMIN_TU_NAMA} di WA ${formatNomor(ADMIN_TU_WA)} (wa.me/${ADMIN_TU_WA}) untuk reset.`,
+      ]
+    : [];
 }
 
 export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string; username?: string | null }) {

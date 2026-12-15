@@ -31,9 +31,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <p className="text-xs text-slate-500">Pratinjau lembar disposisi. Di HP, gunakan tombol cetak lalu pilih &quot;Simpan sebagai PDF&quot;.</p>
       <PrintButton />
     </div>
-    <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[15px] leading-relaxed text-black shadow sm:p-8 sm:text-[16px] print:p-0 print:text-[16px] print:shadow-none">
+    <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[15px] leading-relaxed print:leading-snug text-black shadow sm:p-8 sm:text-[16px] print:p-0 print:text-[16px] print:shadow-none">
       <Kop />
-      <h1 className="my-4 text-center text-xl font-bold underline">LEMBAR DISPOSISI</h1>
+      <h1 className="my-4 print:my-2 text-center text-xl font-bold underline">LEMBAR DISPOSISI</h1>
       {/* HP: dua kolom (label | isi) agar tulisan besar tidak terpotong; layar lebar & cetak: empat kolom */}
       <table className="w-full border-collapse border border-black sm:hidden print:hidden [&_td]:border [&_td]:border-black [&_td]:p-1.5 [&_td:first-child]:w-[38%]">
         <tbody>
@@ -82,23 +82,65 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </tr>
         </tbody>
       </table>
-      <table className="mt-3 w-full border-collapse border border-black [&_td]:border [&_td]:border-black [&_td]:p-1.5">
-        <tbody>
-          <tr>
-            <td>
-              <p className="font-semibold">Diteruskan kepada {NAMA_YAYASAN}</p>
-              {s.yayasanDari && <p className="text-[14px] sm:text-[15px] print:text-[15px]">dari {s.yayasanDari}{s.yayasanAt && ` · ${tgl(s.yayasanAt)}`}</p>}
-              <div className="mt-1 flex flex-wrap gap-x-6 gap-y-0.5">
-                {UNTUK_YAYASAN.map((u, i) => (
-                  <span key={u}>{untukYayasan.has(u) ? "☑" : "☐"} {i + 1}. {u}</span>
-                ))}
+      {/* Bagian Yayasan: dibuat menonjol, warna ikut tercetak */}
+      <section className="mt-4 print:mt-3 overflow-hidden rounded-lg border-2 border-brand-700 [-webkit-print-color-adjust:exact] [print-color-adjust:exact] [break-inside:avoid]">
+        <div className="flex items-center gap-3 bg-brand-700 px-3 py-2.5 text-white sm:px-4 print:py-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 rounded-full bg-white p-0.5 print:h-8 print:w-8" />
+          <div className="min-w-0">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-amber-200">Disposisi kepada</p>
+            <p className="text-[17px] font-bold uppercase leading-tight sm:text-[18px]">{NAMA_YAYASAN}</p>
+          </div>
+        </div>
+        <div className="h-1 bg-amber-400" />
+        <div className="space-y-3 bg-brand-50 p-3 sm:p-4 print:space-y-2 print:p-3">
+          <p className="text-[14px] text-slate-700 sm:text-[15px]">
+            {s.yayasanDari ? <>Dari <b className="text-black">{s.yayasanDari}</b>{s.yayasanAt && <> · {tgl(s.yayasanAt)}</>}</> : <>Dari Direktur / Plt. Direktur · Tgl. ....................</>}
+          </p>
+          <p className="text-[13px] font-semibold uppercase tracking-wider text-brand-800">Mohon untuk</p>
+          <div className="grid gap-2 sm:grid-cols-3 print:grid-cols-3">
+            {UNTUK_YAYASAN.map((u, i) => {
+              const aktif = untukYayasan.has(u);
+              return (
+                <div
+                  key={u}
+                  className={`flex items-center gap-2.5 rounded-md border-2 px-3 py-2 print:py-1 ${aktif ? "border-brand-700 bg-white font-bold text-brand-800 shadow-sm" : "border-slate-300 bg-white/70 text-slate-600"}`}
+                >
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 text-[15px] leading-none ${aktif ? "border-brand-700 bg-brand-700 text-white" : "border-slate-400 bg-white"}`}>
+                    {aktif ? "✓" : ""}
+                  </span>
+                  <span>{i + 1}. {u}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="rounded-md border-l-4 border-amber-400 bg-white px-3 py-2">
+            <p className="text-[13px] font-semibold uppercase tracking-wider text-amber-700">Catatan untuk Yayasan</p>
+            {s.yayasanCatatan ? (
+              <p className="mt-0.5 whitespace-pre-wrap">{s.yayasanCatatan}</p>
+            ) : (
+              <div className="mt-3 space-y-5 pb-1 print:mt-2 print:space-y-4">
+                <div className="border-b border-dotted border-slate-400" />
+                <div className="border-b border-dotted border-slate-400" />
               </div>
-              <p className="mt-1"><b>Catatan:</b> {s.yayasanCatatan || (s.yayasanUntuk ? "-" : "")}</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div className="mt-3 min-h-24 border border-black p-1.5">
+            )}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] print:grid-cols-[1fr_auto]">
+            <div className="rounded-md border border-slate-300 bg-white px-3 py-2">
+              <p className="text-[13px] font-semibold uppercase tracking-wider text-slate-600">Tanggapan Yayasan</p>
+              <div className="mt-3 space-y-5 pb-1 print:mt-2 print:space-y-4">
+                <div className="border-b border-dotted border-slate-400" />
+                <div className="border-b border-dotted border-slate-400" />
+              </div>
+            </div>
+            <div className="rounded-md border border-slate-300 bg-white px-3 py-2 sm:w-44 print:w-44">
+              <p className="text-[13px] font-semibold uppercase tracking-wider text-slate-600">Paraf &amp; Tgl.</p>
+              <div className="h-14 print:h-9" />
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="mt-3 min-h-24 border border-black p-1.5 print:min-h-16">
         <p className="font-semibold">Catatan / Tanggapan:</p>
         {s.disposisi.filter((d) => d.tanggapan).map((d) => (
           <p key={d.id}>- {d.kepada.nama}: {d.tanggapan}</p>

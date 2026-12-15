@@ -126,6 +126,12 @@ model SuratMasuk {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
+  // Disposisi pimpinan ke Yayasan Bhakti Setya Indonesia (di luar akun aplikasi)
+  yayasanUntuk   String? // mis. "Persetujuan; Pertimbangan"
+  yayasanCatatan String?
+  yayasanDari    String? // nama & jabatan pemberi disposisi
+  yayasanAt      DateTime?
+
   disposisi Disposisi[]
 
   @@unique([tahun, noUrut])

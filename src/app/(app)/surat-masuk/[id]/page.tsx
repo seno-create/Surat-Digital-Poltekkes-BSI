@@ -6,7 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { canViewSuratMasuk, kandidatTujuanDisposisi } from "@/lib/akses";
 import { tgl, tglJam } from "@/lib/format";
 import { Badge, Field, PageHeader, WaButton } from "@/components/ui";
-import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanSuratBaru, waLink } from "@/lib/wa";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanSuratBaru, pesanYayasan, waLink } from "@/lib/wa";
+import { daftarUntukYayasan, NAMA_YAYASAN } from "@/lib/yayasan";
 import { baseUrl } from "@/lib/url";
 import { SubmitButton } from "@/components/client";
 import { DisposisiForm } from "../../disposisi/form";
@@ -250,7 +251,33 @@ export default async function Page({
 
       <div className="card mt-5">
         <h2 className="mb-3 font-semibold">Riwayat Disposisi</h2>
-        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url, userName: user.name }} /> : <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
+        {s.yayasanUntuk && (
+          <div className="mb-3 break-words rounded-md border border-brand-600/30 bg-brand-50/60 p-3 text-sm">
+            <p>
+              <b>{s.yayasanDari ?? "Pimpinan"}</b> → <b>{NAMA_YAYASAN}</b>
+            </p>
+            <p className="mt-1">Untuk: {daftarUntukYayasan(s.yayasanUntuk).join(", ")}</p>
+            {s.yayasanCatatan && (
+              <p className="mt-1.5 whitespace-pre-wrap rounded border-l-4 border-amber-400 bg-amber-50 px-2 py-1 text-slate-700">
+                <span className="text-xs font-semibold text-amber-800">Catatan untuk Yayasan: </span>
+                {s.yayasanCatatan}
+              </p>
+            )}
+            {s.yayasanAt && <p className="mt-1 text-xs text-slate-500">Dikirim {tglJam(s.yayasanAt)}</p>}
+            {(user.role === "PIMPINAN" || user.role === "ADMIN") && (
+              <div className="mt-2">
+                <WaButton
+                  small
+                  adaNomor={false}
+                  href={waLink(null, pesanYayasan({ dari: s.yayasanDari ?? user.name, surat: s, untuk: daftarUntukYayasan(s.yayasanUntuk), catatan: s.yayasanCatatan }))}
+                >
+                  WA ke Yayasan <span className="font-normal opacity-90">(pilih kontak)</span>
+                </WaButton>
+              </div>
+            )}
+          </div>
+        )}
+        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url, userName: user.name }} /> : !s.yayasanUntuk && <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
       </div>
 
       {bolehDisposisi && (

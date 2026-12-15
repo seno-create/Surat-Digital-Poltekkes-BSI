@@ -6,6 +6,7 @@ import { tgl } from "@/lib/format";
 import { PrintButton } from "@/components/client";
 import { Kop } from "@/components/ui";
 import { INSTRUKSI } from "../../../disposisi/form";
+import { daftarUntukYayasan, NAMA_YAYASAN, UNTUK_YAYASAN } from "@/lib/yayasan";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -22,6 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   });
   if (!s) notFound();
   const dipakai = new Set(s.disposisi.flatMap((d) => d.instruksi.split("; ")));
+  const untukYayasan = new Set(daftarUntukYayasan(s.yayasanUntuk));
 
   return (
     <>
@@ -63,6 +65,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   {d.catatan && <div className="text-[12px]"><b>Catatan:</b> {d.catatan}</div>}
                 </div>
               ))}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <table className="mt-3 w-full border-collapse border border-black [&_td]:border [&_td]:border-black [&_td]:p-1.5">
+        <tbody>
+          <tr>
+            <td>
+              <p className="font-semibold">Diteruskan kepada {NAMA_YAYASAN}</p>
+              {s.yayasanDari && <p className="text-[12px]">dari {s.yayasanDari}{s.yayasanAt && ` · ${tgl(s.yayasanAt)}`}</p>}
+              <div className="mt-1 flex flex-wrap gap-x-6 gap-y-0.5">
+                {UNTUK_YAYASAN.map((u, i) => (
+                  <span key={u}>{untukYayasan.has(u) ? "☑" : "☐"} {i + 1}. {u}</span>
+                ))}
+              </div>
+              <p className="mt-1"><b>Catatan:</b> {s.yayasanCatatan || (s.yayasanUntuk ? "-" : "")}</p>
             </td>
           </tr>
         </tbody>

@@ -95,3 +95,22 @@ export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRi
   ];
   return baris.join("\n");
 }
+
+export function pesanYayasan(p: { dari: string; surat: SuratRingkas; untuk: string[]; catatan: string | null }) {
+  const baris = [
+    `*DISPOSISI SURAT*`,
+    `Yth. Pengurus Yayasan Bhakti Setya Indonesia`,
+    ``,
+    `No. Agenda : ${p.surat.nomorAgenda}`,
+    `No. Surat  : ${p.surat.nomorSurat}`,
+    `Asal Surat : ${p.surat.pengirim}`,
+    `Perihal    : *${p.surat.perihal}*`,
+    `Sifat      : ${label(p.surat.sifat)}`,
+    ``,
+    `*Mohon untuk:* ${p.untuk.join(", ")}`,
+    ...(p.catatan ? [`*Catatan:* ${p.catatan}`] : []),
+    ``,
+    `Dari: ${p.dari}`,
+  ];
+  return baris.join("\n");
+}

@@ -8,7 +8,8 @@ import { audit } from "@/lib/audit";
 import { canViewSuratMasuk, kandidatTujuanDisposisi } from "@/lib/akses";
 import { parseDate, str, strOrNull } from "@/lib/format";
 import type { FormState } from "@/components/client";
-import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanYayasan, waLink } from "@/lib/wa";
+import { NAMA_YAYASAN, UNTUK_YAYASAN } from "@/lib/yayasan";
 import { baseUrl } from "@/lib/url";
 
 export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormState> {
@@ -23,8 +24,15 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
   const catatan = strOrNull(fd.get("catatan"));
   const batasWaktu = parseDate(fd.get("batasWaktu"));
 
-  if (!kepadaIds.length) return { error: "Pilih minimal satu tujuan disposisi." };
-  if (!instruksi) return { error: "Isi instruksi disposisi." };
+  // Disposisi ke Yayasan hanya dari pimpinan (Direktur / Plt. Direktur)
+  const yayasanUntuk = user.role === "PIMPINAN"
+    ? UNTUK_YAYASAN.filter((u) => fd.getAll("yayasanUntuk").map(String).includes(u))
+    : [];
+  const yayasanCatatan = yayasanUntuk.length ? strOrNull(fd.get("yayasanCatatan")) : null;
+  if (!yayasanUntuk.length && strOrNull(fd.get("yayasanCatatan"))) return { error: "Centang Persetujuan, Pertimbangan, atau Diketahui untuk Yayasan." };
+
+  if (!kepadaIds.length && !yayasanUntuk.length) return { error: "Pilih minimal satu tujuan disposisi." };
+  if (kepadaIds.length && !instruksi) return { error: "Isi instruksi disposisi." };
 
   const kandidat = await kandidatTujuanDisposisi(user);
   const boleh = new Set(kandidat.map((k) => k.id));
@@ -39,7 +47,22 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
     return { error: "Anda hanya dapat meneruskan surat yang didisposisikan kepada Anda." };
   }
 
+  const dariLabel = await (async () => {
+    const u = await prisma.user.findUnique({ where: { id: user.id }, include: { jabatan: true } });
+    return u?.jabatan?.nama ? `${u.jabatan.nama} (${user.name})` : user.name;
+  })();
+
   await prisma.$transaction(async (tx) => {
+    if (yayasanUntuk.length) {
+      await tx.suratMasuk.update({
+        where: { id: suratMasukId },
+        data: { yayasanUntuk: yayasanUntuk.join("; "), yayasanCatatan, yayasanDari: dariLabel, yayasanAt: new Date() },
+      });
+    }
+    if (!kepadaIds.length) {
+      await tx.suratMasuk.updateMany({ where: { id: suratMasukId, status: "BARU" }, data: { status: "DIDISPOSISI" } });
+      return;
+    }
     await tx.disposisi.createMany({
       data: kepadaIds.map((kepadaId) => ({
         suratMasukId,
@@ -59,7 +82,8 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
       await tx.disposisi.update({ where: { id: induk.id }, data: { status: "DIPROSES" } });
     }
   });
-  await audit(user.id, "DISPOSISI", "SuratMasuk", suratMasukId, { kepadaIds, instruksi, catatan, batasWaktu: batasWaktu?.toISOString() ?? null });
+  if (kepadaIds.length) await audit(user.id, "DISPOSISI", "SuratMasuk", suratMasukId, { kepadaIds, instruksi, catatan, batasWaktu: batasWaktu?.toISOString() ?? null });
+  if (yayasanUntuk.length) await audit(user.id, "DISPOSISI_YAYASAN", "SuratMasuk", suratMasukId, { kepada: NAMA_YAYASAN, untuk: yayasanUntuk, catatan: yayasanCatatan });
   revalidatePath(`/surat-masuk/${suratMasukId}`);
   revalidatePath("/disposisi");
 
@@ -70,13 +94,18 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
     baseUrl(),
   ]);
   const wa = surat
-    ? penerima.map((k) => ({
+    ? [...(yayasanUntuk.length ? [{
+        label: `Kirim WA ke ${NAMA_YAYASAN}`,
+        adaNomor: false,
+        href: waLink(null, pesanYayasan({ dari: dariLabel, surat, untuk: yayasanUntuk, catatan: yayasanCatatan })),
+      }] : []), ...penerima.map((k) => ({
         label: `Kirim WA ke ${k.nama}`,
         adaNomor: !!normalisasiNomor(k.noHp),
         href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}` })),
-      }))
+      }))]
     : [];
-  return { ok: `Disposisi dikirim ke ${kepadaIds.length} penerima.`, wa };
+  const ke = [...(yayasanUntuk.length ? [NAMA_YAYASAN] : []), ...(kepadaIds.length ? [`${kepadaIds.length} penerima`] : [])].join(" dan ");
+  return { ok: `Disposisi dikirim ke ${ke}.`, wa };
 }
 
 export async function tanggapiDisposisi(_: FormState, fd: FormData): Promise<FormState> {

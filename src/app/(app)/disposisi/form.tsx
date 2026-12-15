@@ -3,6 +3,7 @@ import { ActionForm, SubmitButton } from "@/components/client";
 import { ROLE_LABEL } from "@/lib/auth";
 import { buatDisposisi } from "./actions";
 import { PilihPenerima, type Penerima } from "./pilih-penerima";
+import { NAMA_YAYASAN, UNTUK_YAYASAN } from "@/lib/yayasan";
 
 export const INSTRUKSI = [
   "Untuk diketahui",
@@ -41,8 +42,23 @@ export function DisposisiForm({ suratMasukId, kandidat, pimpinan = false }: { su
         <p className="lbl">Diteruskan kepada *</p>
         <PilihPenerima daftar={daftar} grupAwal={grupAwal} />
       </div>
+      {pimpinan && (
+        <div role="group" aria-labelledby="judul-yayasan" className="rounded-lg border border-brand-600/30 bg-brand-50/50 p-3">
+          <p id="judul-yayasan" className="text-sm font-semibold text-brand-800">Disposisi ke {NAMA_YAYASAN}</p>
+          <p className="mb-2 mt-0.5 text-xs text-slate-500">Centang bila surat ini perlu diteruskan ke Yayasan. Boleh diisi tanpa memilih penerima lain.</p>
+          <div className="grid gap-1 sm:grid-cols-3">
+            {UNTUK_YAYASAN.map((u) => (
+              <label key={u} className="flex items-center gap-3 rounded-md px-1 py-2 text-sm hover:bg-white/60 sm:gap-2 sm:py-1">
+                <input type="checkbox" name="yayasanUntuk" value={u} className="h-5 w-5 shrink-0 accent-brand-600 sm:h-4 sm:w-4" /> {u}
+              </label>
+            ))}
+          </div>
+          <label className="lbl mt-2" htmlFor="yayasanCatatan">Catatan untuk Yayasan <span className="font-normal text-slate-500">(opsional)</span></label>
+          <textarea id="yayasanCatatan" name="yayasanCatatan" rows={2} className="input" placeholder="mis. Mohon persetujuan penggunaan anggaran kegiatan ini." />
+        </div>
+      )}
       <div>
-        <p className="lbl">Instruksi *</p>
+        <p className="lbl">Instruksi {pimpinan ? <span className="font-normal text-slate-500">(wajib bila ada penerima)</span> : "*"}</p>
         <div className="grid gap-1 sm:grid-cols-2">
           {INSTRUKSI.map((i) => (
             <label key={i} className="flex items-center gap-3 rounded-md px-1 py-2 text-sm hover:bg-slate-50 sm:gap-2 sm:py-0.5">

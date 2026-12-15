@@ -56,7 +56,7 @@ export function dekripsi<T extends string | null | undefined>(v: T): T {
 /** Kolom yang dienkripsi, per model Prisma. */
 export const KOLOM_RAHASIA = {
   user: ["noHp"],
-  suratMasuk: ["ringkasan"],
+  suratMasuk: ["ringkasan", "yayasanCatatan"],
   disposisi: ["catatan", "tanggapan"],
   suratKeluar: ["isi", "catatanVerifikasi"],
 } as const;

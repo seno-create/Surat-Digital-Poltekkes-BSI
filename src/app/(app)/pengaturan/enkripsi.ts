@@ -47,7 +47,7 @@ export async function enkripsiDataLama(_: FormState, fd: FormData): Promise<Form
     }
   };
   await proses(await prismaMentah.user.findMany({ select: { id: true, noHp: true } }), KOLOM_RAHASIA.user, (id, data) => prismaMentah.user.update({ where: { id }, data }));
-  await proses(await prismaMentah.suratMasuk.findMany({ select: { id: true, ringkasan: true } }), KOLOM_RAHASIA.suratMasuk, (id, data) => prismaMentah.suratMasuk.update({ where: { id }, data }));
+  await proses(await prismaMentah.suratMasuk.findMany({ select: { id: true, ringkasan: true, yayasanCatatan: true } }), KOLOM_RAHASIA.suratMasuk, (id, data) => prismaMentah.suratMasuk.update({ where: { id }, data }));
   await proses(await prismaMentah.disposisi.findMany({ select: { id: true, catatan: true, tanggapan: true } }), KOLOM_RAHASIA.disposisi, (id, data) => prismaMentah.disposisi.update({ where: { id }, data }));
   await proses(await prismaMentah.suratKeluar.findMany({ select: { id: true, isi: true, catatanVerifikasi: true } }), KOLOM_RAHASIA.suratKeluar, (id, data) => prismaMentah.suratKeluar.update({ where: { id }, data }));
 

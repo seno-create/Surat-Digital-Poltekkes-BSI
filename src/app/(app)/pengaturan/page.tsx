@@ -41,6 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const NAMA_KOLOM: Record<string, string> = {
     "user.noHp": "Nomor WhatsApp pegawai",
     "suratMasuk.ringkasan": "Ringkasan surat masuk",
+    "suratMasuk.yayasanCatatan": "Catatan disposisi ke Yayasan",
     "disposisi.catatan": "Catatan disposisi",
     "disposisi.tanggapan": "Tanggapan disposisi",
     "suratKeluar.isi": "Isi surat keluar",

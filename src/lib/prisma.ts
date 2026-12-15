@@ -35,7 +35,10 @@ function buatClient() {
     // Dekripsi otomatis saat dibaca (berlaku juga untuk relasi yang di-include)
     result: {
       user: { noHp: { needs: { noHp: true }, compute: (r) => dekripsi(r.noHp) } },
-      suratMasuk: { ringkasan: { needs: { ringkasan: true }, compute: (r) => dekripsi(r.ringkasan) } },
+      suratMasuk: {
+        ringkasan: { needs: { ringkasan: true }, compute: (r) => dekripsi(r.ringkasan) },
+        yayasanCatatan: { needs: { yayasanCatatan: true }, compute: (r) => dekripsi(r.yayasanCatatan) },
+      },
       disposisi: {
         catatan: { needs: { catatan: true }, compute: (r) => dekripsi(r.catatan) },
         tanggapan: { needs: { tanggapan: true }, compute: (r) => dekripsi(r.tanggapan) },

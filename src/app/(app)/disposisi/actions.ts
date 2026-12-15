@@ -24,8 +24,8 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
   const catatan = strOrNull(fd.get("catatan"));
   const batasWaktu = parseDate(fd.get("batasWaktu"));
 
-  // Disposisi ke Yayasan hanya dari pimpinan (Direktur / Plt. Direktur)
-  const yayasanUntuk = user.role === "PIMPINAN"
+  // Disposisi ke Yayasan dari pimpinan (Direktur / Plt. Direktur) atau Admin/TU atas nama pimpinan
+  const yayasanUntuk = user.role === "PIMPINAN" || user.role === "ADMIN"
     ? UNTUK_YAYASAN.filter((u) => fd.getAll("yayasanUntuk").map(String).includes(u))
     : [];
   const yayasanCatatan = yayasanUntuk.length ? strOrNull(fd.get("yayasanCatatan")) : null;
@@ -49,6 +49,7 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
 
   const dariLabel = await (async () => {
     const u = await prisma.user.findUnique({ where: { id: user.id }, include: { jabatan: true } });
+    if (user.role === "ADMIN") return `Direktur / Plt. Direktur (dicatat oleh ${user.name})`;
     return u?.jabatan?.nama ? `${u.jabatan.nama} (${user.name})` : user.name;
   })();
 

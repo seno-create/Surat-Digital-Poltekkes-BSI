@@ -292,7 +292,7 @@ export default async function Page({
                 ? "Teruskan disposisi yang Anda terima ke bagian atau pegawai lain. Riwayat berantainya tercatat otomatis."
                 : "Pilih penerima, instruksi, dan catatan."}
           </p>
-          <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} />
+          <DisposisiForm suratMasukId={s.id} kandidat={kandidat} pimpinan={user.role === "PIMPINAN"} yayasan={user.role === "PIMPINAN" || user.role === "ADMIN"} />
         </div>
       )}
     </>

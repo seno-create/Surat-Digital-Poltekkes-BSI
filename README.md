@@ -116,8 +116,6 @@ Untuk mencoba alur lengkap dengan akun contoh (direktur, kabag.tu, kajur.kep, st
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | ✔* | `client_email` dari file JSON service account. |
 | `GOOGLE_PRIVATE_KEY` | ✔* | `private_key` dari file JSON (satu baris dengan `\n`). Di Vercel, tempel apa adanya termasuk `-----BEGIN PRIVATE KEY-----`. |
 | `GOOGLE_DRIVE_ROOT_ID` | ✔* | ID Shared Drive atau folder induk. |
-| `INSTANSI_NAMA` | | Nama instansi untuk kop surat, lembar disposisi, dan laporan. |
-| `INSTANSI_ALAMAT` | | Alamat untuk kop. |
 | `FORMAT_NOMOR_SURAT` | | Default `{urut}/{klasifikasi}/{unit}/{bulan_romawi}/{tahun}` → `001/UM/TU/XI/2026`. Token: `{urut} {klasifikasi} {unit} {bulan_romawi} {bulan} {tahun}`. |
 | `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | | Hanya dipakai saat menjalankan seed. |
 
@@ -153,6 +151,10 @@ Semua halaman dirancang untuk HP terlebih dulu, lalu diperluas untuk tablet dan 
 ## WhatsApp
 
 Saat ini pengiriman WA manual dan gratis (tautan `wa.me`). Isi pesan dibuat di `src/lib/wa.ts` (`pesanDisposisi`, `pesanSelesai`). Untuk pengiriman otomatis lewat gateway (mis. Fonnte), tambahkan fungsi kirim di file yang sama dan panggil dari `src/app/(app)/disposisi/actions.ts`.
+
+## Nama & alamat instansi
+
+Nama instansi dan alamat Kampus 1 & 2 untuk kop, halaman login, dan laporan diatur di `src/lib/instansi.ts` (bukan lagi lewat variabel lingkungan).
 
 ## Logo
 

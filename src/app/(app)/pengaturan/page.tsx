@@ -25,7 +25,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     ["GOOGLE_SERVICE_ACCOUNT_EMAIL", !!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL],
     ["GOOGLE_PRIVATE_KEY", !!process.env.GOOGLE_PRIVATE_KEY],
     ["GOOGLE_DRIVE_ROOT_ID", !!process.env.GOOGLE_DRIVE_ROOT_ID],
-    ["INSTANSI_NAMA", !!process.env.INSTANSI_NAMA],
     ["DATA_ENCRYPTION_KEY", !!process.env.DATA_ENCRYPTION_KEY],
   ] as const;
   let aktif = false;

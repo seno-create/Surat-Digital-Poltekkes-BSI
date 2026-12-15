@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { prisma } from "./prisma";
+import { pakaiToken } from "./tautan";
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt", maxAge: 60 * 60 * 10 },
@@ -26,6 +27,21 @@ export const authOptions: NextAuthOptions = {
         if (!ok) return null;
         await prisma.auditLog.create({
           data: { userId: user.id, aksi: "LOGIN", entitas: "User", entitasId: user.id },
+        });
+        return { id: user.id, name: user.nama, role: user.role, unitId: user.unitId };
+      },
+    }),
+    // Link masuk otomatis sekali pakai dari pesan WhatsApp (lihat src/lib/tautan.ts)
+    CredentialsProvider({
+      id: "tautan",
+      name: "Link WhatsApp",
+      credentials: { token: { label: "Token", type: "text" } },
+      async authorize(credentials) {
+        if (!credentials?.token) return null;
+        const user = await pakaiToken(credentials.token);
+        if (!user) return null;
+        await prisma.auditLog.create({
+          data: { userId: user.id, aksi: "LOGIN_LINK_WA", entitas: "User", entitasId: user.id },
         });
         return { id: user.id, name: user.nama, role: user.role, unitId: user.unitId };
       },

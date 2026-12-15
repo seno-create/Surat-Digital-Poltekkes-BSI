@@ -100,6 +100,7 @@ model User {
   suratKeluarVerif   SuratKeluar[]     @relation("SuratKeluarVerifikator")
   suratKeluarLog     SuratKeluarLog[]
   auditLogs          AuditLog[]
+  tautanTerpakai     TautanTerpakai[]
 }
 
 model SuratMasuk {
@@ -243,4 +244,14 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entitas, entitasId])
+}
+
+/** Link masuk otomatis (dari pesan WA) yang sudah dipakai; tiap link hanya berlaku sekali. */
+model TautanTerpakai {
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dipakaiAt DateTime @default(now())
+
+  @@index([userId])
 }

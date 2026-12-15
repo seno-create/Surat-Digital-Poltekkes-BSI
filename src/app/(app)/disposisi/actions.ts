@@ -11,6 +11,7 @@ import type { FormState } from "@/components/client";
 import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanYayasan, waLink } from "@/lib/wa";
 import { NAMA_YAYASAN, UNTUK_YAYASAN } from "@/lib/yayasan";
 import { baseUrl } from "@/lib/url";
+import { linkMasuk } from "@/lib/tautan";
 
 export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -89,11 +90,13 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
   revalidatePath("/disposisi");
 
   // Siapkan pesan WhatsApp untuk tiap penerima (dikirim manual oleh pengirim disposisi)
-  const [surat, penerima, url] = await Promise.all([
+  const [surat, penerima, url, baru] = await Promise.all([
     prisma.suratMasuk.findUnique({ where: { id: suratMasukId } }),
     prisma.user.findMany({ where: { id: { in: kepadaIds } }, orderBy: { nama: "asc" } }),
     baseUrl(),
+    prisma.disposisi.findMany({ where: { suratMasukId, dariId: user.id, kepadaId: { in: kepadaIds } }, orderBy: { createdAt: "desc" }, select: { id: true, kepadaId: true } }),
   ]);
+  const idDisposisi = (kepadaId: string) => baru.find((b) => b.kepadaId === kepadaId)?.id ?? `${suratMasukId}:${kepadaId}`;
   const wa = surat
     ? [...(yayasanUntuk.length ? [{
         label: `Kirim WA ke ${NAMA_YAYASAN}`,
@@ -102,7 +105,7 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
       }] : []), ...penerima.map((k) => ({
         label: `Kirim WA ke ${k.nama}`,
         adaNomor: !!normalisasiNomor(k.noHp),
-        href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}`, username: k.username })),
+        href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}`, username: k.username, linkMasuk: linkMasuk(url, k, `/surat-masuk/${suratMasukId}`, `d:${idDisposisi(k.id)}`) })),
       }))]
     : [];
   const ke = [...(yayasanUntuk.length ? [NAMA_YAYASAN] : []), ...(kepadaIds.length ? [`${kepadaIds.length} penerima`] : [])].join(" dan ");

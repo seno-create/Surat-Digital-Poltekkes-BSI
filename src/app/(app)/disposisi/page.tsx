@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { tgl, tglJam } from "@/lib/format";
 import { Badge, Empty, PageHeader, WaButton } from "@/components/ui";
 import { normalisasiNomor, pesanDisposisi, pesanSelesai, waLink } from "@/lib/wa";
+import { linkMasuk } from "@/lib/tautan";
 import { baseUrl } from "@/lib/url";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string; tab?: string }> }) {
@@ -75,7 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     <td data-label="Status"><Badge value={d.status} /></td>
                     <td className="td-actions">
                       {terkirim ? (
-                        <WaButton small adaNomor={!!normalisasiNomor(d.kepada.noHp)} href={waLink(d.kepada.noHp, pesanDisposisi({ kepada: d.kepada.nama, dari: d.dari.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}`, username: d.kepada.username }))}>
+                        <WaButton small adaNomor={!!normalisasiNomor(d.kepada.noHp)} href={waLink(d.kepada.noHp, pesanDisposisi({ kepada: d.kepada.nama, dari: d.dari.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}`, username: d.kepada.username, linkMasuk: linkMasuk(url, d.kepada, `/surat-masuk/${d.suratMasukId}`, `d:${d.id}`) }))}>
                           Kirim WA
                         </WaButton>
                       ) : d.status === "SELESAI" ? (

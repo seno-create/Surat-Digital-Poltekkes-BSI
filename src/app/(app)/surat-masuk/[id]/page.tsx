@@ -9,6 +9,7 @@ import { Badge, Field, PageHeader, WaButton } from "@/components/ui";
 import { normalisasiNomor, pesanDisposisi, pesanSelesai, pesanSuratBaru, pesanYayasan, waLink } from "@/lib/wa";
 import { daftarUntukYayasan, NAMA_YAYASAN } from "@/lib/yayasan";
 import { baseUrl } from "@/lib/url";
+import { linkMasuk } from "@/lib/tautan";
 import { SubmitButton } from "@/components/client";
 import { DisposisiForm } from "../../disposisi/form";
 import { TanggapanForm } from "../../disposisi/tanggapan-form";
@@ -28,7 +29,7 @@ function buildTree(list: (Disposisi & { dari: User; kepada: User })[]): Node[] {
   return roots;
 }
 
-type Ctx = { userId: string; admin: boolean; surat: SuratMasuk; url: string; userName: string };
+type Ctx = { userId: string; admin: boolean; surat: SuratMasuk; url: string; userName: string; base: string };
 
 function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
   return (
@@ -71,7 +72,7 @@ function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
                   <WaButton
                     small
                     adaNomor={!!normalisasiNomor(n.kepada.noHp)}
-                    href={waLink(n.kepada.noHp, pesanDisposisi({ kepada: n.kepada.nama, dari: n.dari.nama, surat: ctx.surat, d: n, url: ctx.url, username: n.kepada.username }))}
+                    href={waLink(n.kepada.noHp, pesanDisposisi({ kepada: n.kepada.nama, dari: n.dari.nama, surat: ctx.surat, d: n, url: ctx.url, username: n.kepada.username, linkMasuk: linkMasuk(ctx.base, n.kepada, `/surat-masuk/${ctx.surat.id}`, `d:${n.id}`) }))}
                   >
                     {n.status === "SELESAI" ? "WA" : "Kirim WA"} ke {n.kepada.nama}
                     {!normalisasiNomor(n.kepada.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
@@ -140,7 +141,8 @@ export default async function Page({
 
   const untukSaya = s.disposisi.filter((d) => d.kepadaId === user.id);
   const kandidat = await kandidatTujuanDisposisi(user);
-  const url = `${await baseUrl()}/surat-masuk/${id}`;
+  const base = await baseUrl();
+  const url = `${base}/surat-masuk/${id}`;
   const pimpinan =
     user.role === "ADMIN"
       ? await prisma.user.findMany({ where: { role: "PIMPINAN", aktif: true }, include: { jabatan: true }, orderBy: { nama: "asc" } })
@@ -179,7 +181,7 @@ export default async function Page({
               <WaButton
                 key={p.id}
                 adaNomor={!!normalisasiNomor(p.noHp)}
-                href={waLink(p.noHp, pesanSuratBaru({ kepada: p.jabatan?.nama ? `${p.jabatan.nama} (${p.nama})` : p.nama, dari: user.name, surat: s, url: `${url}#disposisi`, username: p.username }))}
+                href={waLink(p.noHp, pesanSuratBaru({ kepada: p.jabatan?.nama ? `${p.jabatan.nama} (${p.nama})` : p.nama, dari: user.name, surat: s, url: `${url}#disposisi`, username: p.username, linkMasuk: linkMasuk(base, p, `/surat-masuk/${s.id}#disposisi`, `sm:${s.id}`) }))}
               >
                 Kirim WA ke {p.nama}{p.jabatan ? ` (${p.jabatan.nama})` : ""}
                 {!normalisasiNomor(p.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
@@ -277,7 +279,7 @@ export default async function Page({
             )}
           </div>
         )}
-        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url, userName: user.name }} /> : !s.yayasanUntuk && <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
+        {s.disposisi.length ? <Tree nodes={buildTree(s.disposisi)} ctx={{ userId: user.id, admin: user.role === "ADMIN", surat: s, url, userName: user.name, base }} /> : !s.yayasanUntuk && <p className="text-sm text-slate-500">Belum ada disposisi.</p>}
       </div>
 
       {bolehDisposisi && (

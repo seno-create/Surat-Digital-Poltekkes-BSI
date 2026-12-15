@@ -42,10 +42,11 @@ type DisposisiRingkas = { instruksi: string; catatan: string | null; batasWaktu:
 const ADMIN_TU_NAMA = process.env.ADMIN_TU_NAMA || "Ibu Lucy Chandrayanti, S.T.";
 const ADMIN_TU_WA = process.env.ADMIN_TU_WA || "6281326784233";
 
-function infoLogin(username?: string | null) {
+function infoLogin(username?: string | null, adaLinkMasuk = false) {
   return username
     ? [
         ``,
+        ...(adaLinkMasuk ? [`_Link di atas langsung masuk tanpa password, khusus untuk Anda, berlaku 7 hari dan hanya bisa dipakai sekali. Mohon tidak diteruskan ke orang lain._`, ``] : []),
         `*Login aplikasi*`,
         `Username : ${username}`,
         `Password : password akun Anda`,
@@ -54,7 +55,7 @@ function infoLogin(username?: string | null) {
     : [];
 }
 
-export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string; username?: string | null }) {
+export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string; username?: string | null; linkMasuk?: string }) {
   const baris = [
     `*DISPOSISI SURAT*`,
     `Yth. ${p.kepada}`,
@@ -70,8 +71,8 @@ export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRi
     ...(p.d.batasWaktu ? [`*Batas waktu:* ${tgl(p.d.batasWaktu)}`] : []),
     ``,
     `Dari: ${p.dari}`,
-    `Lihat & tindak lanjuti: ${p.url}`,
-    ...infoLogin(p.username),
+    ...(p.linkMasuk ? [`*Buka surat (langsung masuk):*`, p.linkMasuk] : [`Lihat & tindak lanjuti: ${p.url}`]),
+    ...infoLogin(p.username, !!p.linkMasuk),
   ];
   return baris.join("\n");
 }
@@ -93,7 +94,7 @@ export function pesanSelesai(p: { kepada: string; dari: string; surat: SuratRing
   return baris.join("\n");
 }
 
-export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRingkas & { tanggalTerima: Date; ringkasan?: string | null }; url: string; username?: string | null }) {
+export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRingkas & { tanggalTerima: Date; ringkasan?: string | null }; url: string; username?: string | null; linkMasuk?: string }) {
   const baris = [
     `*SURAT MASUK BARU – MOHON DISPOSISI*`,
     `Yth. ${p.kepada}`,
@@ -107,8 +108,8 @@ export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRi
     ...(p.surat.ringkasan ? [``, `Ringkasan: ${p.surat.ringkasan}`] : []),
     ``,
     `Mohon arahan/disposisi Bapak/Ibu melalui tautan berikut:`,
-    p.url,
-    ...infoLogin(p.username),
+    p.linkMasuk ?? p.url,
+    ...infoLogin(p.username, !!p.linkMasuk),
     ``,
     `Dari: ${p.dari}`,
   ];

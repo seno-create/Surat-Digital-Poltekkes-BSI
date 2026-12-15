@@ -75,7 +75,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
                     <td data-label="Status"><Badge value={d.status} /></td>
                     <td className="td-actions">
                       {terkirim ? (
-                        <WaButton small adaNomor={!!normalisasiNomor(d.kepada.noHp)} href={waLink(d.kepada.noHp, pesanDisposisi({ kepada: d.kepada.nama, dari: d.dari.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}` }))}>
+                        <WaButton small adaNomor={!!normalisasiNomor(d.kepada.noHp)} href={waLink(d.kepada.noHp, pesanDisposisi({ kepada: d.kepada.nama, dari: d.dari.nama, surat: d.suratMasuk, d, url: `${url}/surat-masuk/${d.suratMasukId}`, username: d.kepada.username }))}>
                           Kirim WA
                         </WaButton>
                       ) : d.status === "SELESAI" ? (

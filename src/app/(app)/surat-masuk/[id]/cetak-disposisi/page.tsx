@@ -31,10 +31,23 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <p className="text-xs text-slate-500">Pratinjau lembar disposisi. Di HP, gunakan tombol cetak lalu pilih &quot;Simpan sebagai PDF&quot;.</p>
       <PrintButton />
     </div>
-    <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[12px] text-black shadow sm:p-8 sm:text-[13px] print:p-0 print:text-[13px] print:shadow-none">
+    <div className="mx-auto max-w-[210mm] bg-white p-4 [overflow-wrap:anywhere] text-[15px] leading-relaxed text-black shadow sm:p-8 sm:text-[16px] print:p-0 print:text-[16px] print:shadow-none">
       <Kop />
-      <h1 className="my-3 text-center text-base font-bold underline">LEMBAR DISPOSISI</h1>
-      <table className="w-full border-collapse border border-black [&_td]:border [&_td]:border-black [&_td]:p-1.5">
+      <h1 className="my-4 text-center text-xl font-bold underline">LEMBAR DISPOSISI</h1>
+      {/* HP: dua kolom (label | isi) agar tulisan besar tidak terpotong; layar lebar & cetak: empat kolom */}
+      <table className="w-full border-collapse border border-black sm:hidden print:hidden [&_td]:border [&_td]:border-black [&_td]:p-1.5 [&_td:first-child]:w-[38%]">
+        <tbody>
+          <tr><td>Nomor Agenda</td><td>{s.nomorAgenda}</td></tr>
+          <tr><td>Sifat</td><td>{s.sifat}</td></tr>
+          <tr><td>Asal Surat</td><td>{s.pengirim}</td></tr>
+          <tr><td>Nomor Surat</td><td>{s.nomorSurat}</td></tr>
+          <tr><td>Tgl. Surat</td><td>{tgl(s.tanggalSurat)}</td></tr>
+          <tr><td>Diterima Tgl.</td><td>{tgl(s.tanggalTerima)}</td></tr>
+          <tr><td>Lampiran</td><td>{s.lampiran || "-"}</td></tr>
+          <tr><td>Perihal</td><td>{s.perihal}</td></tr>
+        </tbody>
+      </table>
+      <table className="hidden w-full border-collapse border border-black sm:table print:table [&_td]:border [&_td]:border-black [&_td]:p-1.5">
         <tbody>
           <tr><td className="w-1/4">Nomor Agenda</td><td>{s.nomorAgenda}</td><td className="w-1/5">Sifat</td><td>{s.sifat}</td></tr>
           <tr><td>Asal Surat</td><td colSpan={3}>{s.pengirim}</td></tr>
@@ -60,9 +73,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               {s.disposisi.map((d) => (
                 <div key={d.id} className="mb-2">
                   <b>{d.kepada.jabatan?.nama ?? d.kepada.nama}</b> ({d.kepada.nama})
-                  <div className="text-[12px]">dari {d.dari.jabatan?.nama ?? d.dari.nama} · {tgl(d.createdAt)}{d.batasWaktu && ` · batas ${tgl(d.batasWaktu)}`}</div>
-                  <div className="text-[12px] italic">{d.instruksi}</div>
-                  {d.catatan && <div className="text-[12px]"><b>Catatan:</b> {d.catatan}</div>}
+                  <div className="text-[14px] sm:text-[15px] print:text-[15px]">dari {d.dari.jabatan?.nama ?? d.dari.nama} · {tgl(d.createdAt)}{d.batasWaktu && ` · batas ${tgl(d.batasWaktu)}`}</div>
+                  <div className="text-[14px] sm:text-[15px] print:text-[15px] italic">{d.instruksi}</div>
+                  {d.catatan && <div className="text-[14px] sm:text-[15px] print:text-[15px]"><b>Catatan:</b> {d.catatan}</div>}
                 </div>
               ))}
             </td>
@@ -74,7 +87,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <tr>
             <td>
               <p className="font-semibold">Diteruskan kepada {NAMA_YAYASAN}</p>
-              {s.yayasanDari && <p className="text-[12px]">dari {s.yayasanDari}{s.yayasanAt && ` · ${tgl(s.yayasanAt)}`}</p>}
+              {s.yayasanDari && <p className="text-[14px] sm:text-[15px] print:text-[15px]">dari {s.yayasanDari}{s.yayasanAt && ` · ${tgl(s.yayasanAt)}`}</p>}
               <div className="mt-1 flex flex-wrap gap-x-6 gap-y-0.5">
                 {UNTUK_YAYASAN.map((u, i) => (
                   <span key={u}>{untukYayasan.has(u) ? "☑" : "☐"} {i + 1}. {u}</span>

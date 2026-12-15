@@ -37,7 +37,12 @@ export function waLink(nomor: string | null | undefined, pesan: string) {
 type SuratRingkas = { nomorAgenda: string; nomorSurat: string; pengirim: string; perihal: string; sifat: string };
 type DisposisiRingkas = { instruksi: string; catatan: string | null; batasWaktu: Date | null; tanggapan?: string | null };
 
-export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string }) {
+/** Baris info login: username aplikasi (password tidak bisa ditampilkan karena tersimpan terenkripsi/hash). */
+function infoLogin(username?: string | null) {
+  return username ? [``, `*Login aplikasi*`, `Username : ${username}`, `Password : password akun Anda (lupa? hubungi Admin/TU untuk reset)`] : [];
+}
+
+export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRingkas; d: DisposisiRingkas; url: string; username?: string | null }) {
   const baris = [
     `*DISPOSISI SURAT*`,
     `Yth. ${p.kepada}`,
@@ -54,6 +59,7 @@ export function pesanDisposisi(p: { kepada: string; dari: string; surat: SuratRi
     ``,
     `Dari: ${p.dari}`,
     `Lihat & tindak lanjuti: ${p.url}`,
+    ...infoLogin(p.username),
   ];
   return baris.join("\n");
 }
@@ -75,7 +81,7 @@ export function pesanSelesai(p: { kepada: string; dari: string; surat: SuratRing
   return baris.join("\n");
 }
 
-export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRingkas & { tanggalTerima: Date; ringkasan?: string | null }; url: string }) {
+export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRingkas & { tanggalTerima: Date; ringkasan?: string | null }; url: string; username?: string | null }) {
   const baris = [
     `*SURAT MASUK BARU – MOHON DISPOSISI*`,
     `Yth. ${p.kepada}`,
@@ -90,6 +96,7 @@ export function pesanSuratBaru(p: { kepada: string; dari: string; surat: SuratRi
     ``,
     `Mohon arahan/disposisi Bapak/Ibu melalui tautan berikut:`,
     p.url,
+    ...infoLogin(p.username),
     ``,
     `Dari: ${p.dari}`,
   ];

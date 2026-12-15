@@ -101,7 +101,7 @@ export async function buatDisposisi(_: FormState, fd: FormData): Promise<FormSta
       }] : []), ...penerima.map((k) => ({
         label: `Kirim WA ke ${k.nama}`,
         adaNomor: !!normalisasiNomor(k.noHp),
-        href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}` })),
+        href: waLink(k.noHp, pesanDisposisi({ kepada: k.nama, dari: user.name, surat, d: { instruksi, catatan, batasWaktu }, url: `${url}/surat-masuk/${suratMasukId}`, username: k.username })),
       }))]
     : [];
   const ke = [...(yayasanUntuk.length ? [NAMA_YAYASAN] : []), ...(kepadaIds.length ? [`${kepadaIds.length} penerima`] : [])].join(" dan ");

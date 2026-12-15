@@ -71,7 +71,7 @@ function Tree({ nodes, ctx }: { nodes: Node[]; ctx: Ctx }) {
                   <WaButton
                     small
                     adaNomor={!!normalisasiNomor(n.kepada.noHp)}
-                    href={waLink(n.kepada.noHp, pesanDisposisi({ kepada: n.kepada.nama, dari: n.dari.nama, surat: ctx.surat, d: n, url: ctx.url }))}
+                    href={waLink(n.kepada.noHp, pesanDisposisi({ kepada: n.kepada.nama, dari: n.dari.nama, surat: ctx.surat, d: n, url: ctx.url, username: n.kepada.username }))}
                   >
                     {n.status === "SELESAI" ? "WA" : "Kirim WA"} ke {n.kepada.nama}
                     {!normalisasiNomor(n.kepada.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}
@@ -179,7 +179,7 @@ export default async function Page({
               <WaButton
                 key={p.id}
                 adaNomor={!!normalisasiNomor(p.noHp)}
-                href={waLink(p.noHp, pesanSuratBaru({ kepada: p.jabatan?.nama ? `${p.jabatan.nama} (${p.nama})` : p.nama, dari: user.name, surat: s, url: `${url}#disposisi` }))}
+                href={waLink(p.noHp, pesanSuratBaru({ kepada: p.jabatan?.nama ? `${p.jabatan.nama} (${p.nama})` : p.nama, dari: user.name, surat: s, url: `${url}#disposisi`, username: p.username }))}
               >
                 Kirim WA ke {p.nama}{p.jabatan ? ` (${p.jabatan.nama})` : ""}
                 {!normalisasiNomor(p.noHp) && <span className="font-normal opacity-90">(pilih kontak)</span>}

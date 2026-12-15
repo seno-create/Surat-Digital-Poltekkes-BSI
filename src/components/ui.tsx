@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { label } from "@/lib/format";
+import { BARIS_ALAMAT, NAMA_INSTANSI } from "@/lib/instansi";
 
 const WARNA: Record<string, string> = {
   BIASA: "bg-slate-100 text-slate-700",
@@ -100,8 +101,10 @@ export function Kop({ judulClass = "text-base", alamatClass = "" }: { judulClass
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.png" alt="Logo" className="h-14 w-14 shrink-0 sm:h-20 sm:w-20 print:h-20 print:w-20" />
       <div className="min-w-0 flex-1 text-center">
-        <p className={`font-bold uppercase ${judulClass}`}>{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
-        <p className={alamatClass}>{process.env.INSTANSI_ALAMAT || ""}</p>
+        <p className={`font-bold uppercase leading-tight ${judulClass}`}>{NAMA_INSTANSI}</p>
+        <div className={`mt-0.5 text-[11px] leading-snug sm:text-[12px] print:text-[12px] ${alamatClass}`}>
+          {BARIS_ALAMAT.map((b) => <p key={b}>{b}</p>)}
+        </div>
       </div>
       <div className="hidden w-20 shrink-0 sm:block print:block" />
     </div>

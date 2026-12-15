@@ -4,6 +4,7 @@ import { inputDate } from "@/lib/format";
 import { audit } from "@/lib/audit";
 import { LOGO_JPEG_BASE64 } from "@/lib/logo";
 import { userDariSession } from "../_user";
+import { ALAMAT_INSTANSI, NAMA_INSTANSI } from "@/lib/instansi";
 
 export const runtime = "nodejs";
 
@@ -24,13 +25,13 @@ export async function GET(req: Request) {
     ws.addImage(logoId, { tl: { col: 0, row: 0 }, ext: { width: 60, height: 60 } });
     ws.getRow(1).height = 18;
     ws.mergeCells(`B1:${akhir}1`);
-    ws.getCell("B1").value = process.env.INSTANSI_NAMA || "Politeknik Kesehatan";
+    ws.getCell("B1").value = NAMA_INSTANSI;
     ws.getCell("B1").font = { bold: true, size: 13 };
     ws.mergeCells(`B2:${akhir}2`);
     ws.getCell("B2").value = `${lap.judul} · Periode ${lap.periodeTeks}`;
     ws.getCell("B2").font = { bold: true };
     ws.mergeCells(`B3:${akhir}3`);
-    ws.getCell("B3").value = lap.filterTeks.join(" · ") || process.env.INSTANSI_ALAMAT || "";
+    ws.getCell("B3").value = lap.filterTeks.join(" · ") || ALAMAT_INSTANSI;
     ws.addRow([]);
   };
 

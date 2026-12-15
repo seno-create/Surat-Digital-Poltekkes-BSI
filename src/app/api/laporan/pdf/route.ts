@@ -4,6 +4,7 @@ import { inputDate, tglJam } from "@/lib/format";
 import { audit } from "@/lib/audit";
 import { logoBuffer } from "@/lib/logo";
 import { userDariSession } from "../_user";
+import { ALAMAT_INSTANSI, NAMA_INSTANSI } from "@/lib/instansi";
 
 export const runtime = "nodejs";
 
@@ -25,8 +26,8 @@ export async function GET(req: Request) {
   // Kop dengan logo
   const yKop = doc.y;
   doc.image(logoBuffer(), x0, yKop, { width: 56, height: 56 });
-  doc.font("Helvetica-Bold").fontSize(15).text(process.env.INSTANSI_NAMA || "Politeknik Kesehatan", x0 + 64, yKop + 8, { width: lebarHalaman - 128, align: "center" });
-  doc.font("Helvetica").fontSize(9).text(process.env.INSTANSI_ALAMAT || "", x0 + 64, doc.y + 2, { width: lebarHalaman - 128, align: "center" });
+  doc.font("Helvetica-Bold").fontSize(15).text(NAMA_INSTANSI, x0 + 64, yKop + 8, { width: lebarHalaman - 128, align: "center" });
+  doc.font("Helvetica").fontSize(9).text(ALAMAT_INSTANSI, x0 + 64, doc.y + 2, { width: lebarHalaman - 128, align: "center" });
   doc.y = yKop + 62;
   doc.moveTo(x0, doc.y).lineTo(x0 + lebarHalaman, doc.y).lineWidth(2).stroke();
   doc.moveTo(x0, doc.y + 3).lineTo(x0 + lebarHalaman, doc.y + 3).lineWidth(0.5).stroke();

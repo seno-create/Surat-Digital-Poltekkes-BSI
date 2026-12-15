@@ -2,6 +2,7 @@ import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { menungguDisposisiWhere, suratMasukScope } from "@/lib/akses";
 import { MobileNav, Sidebar, type NavGroup } from "@/components/nav";
+import { NAMA_INSTANSI } from "@/lib/instansi";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   groups.push({ title: "Akun", items: [{ href: "/profil", label: "Profil & Password" }] });
 
-  const instansi = process.env.INSTANSI_NAMA || "Politeknik Kesehatan";
+  const instansi = NAMA_INSTANSI;
   const shell = { groups, name: user.name ?? "", role: ROLE_LABEL[user.role], instansi };
 
   return (

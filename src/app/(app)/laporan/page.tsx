@@ -6,6 +6,7 @@ import { JENIS, PRESET, STATUS_PER_JENIS, bacaFilter, buatLaporan, filterKeQuery
 import { Empty, Logo } from "@/components/ui";
 import { PrintButton } from "@/components/client";
 import { PeriodeFields } from "./periode";
+import { ALAMAT_INSTANSI, NAMA_INSTANSI } from "@/lib/instansi";
 
 type SP = Record<string, string | undefined>;
 
@@ -88,8 +89,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <div className="mb-4 hidden items-center gap-4 border-b-4 border-double border-black pb-2 print:flex">
         <Logo size={72} />
         <div className="flex-1 text-center">
-          <p className="text-lg font-bold uppercase">{process.env.INSTANSI_NAMA || "Politeknik Kesehatan"}</p>
-          <p className="text-sm">{process.env.INSTANSI_ALAMAT || ""}</p>
+          <p className="text-lg font-bold uppercase">{NAMA_INSTANSI}</p>
+          <p className="text-sm">{ALAMAT_INSTANSI}</p>
         </div>
         <div className="w-[72px]" />
       </div>

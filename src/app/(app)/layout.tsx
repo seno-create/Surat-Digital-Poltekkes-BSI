@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { menungguDisposisiWhere, suratMasukScope } from "@/lib/akses";
 import { MobileNav, Sidebar, type NavGroup } from "@/components/nav";
 import { NAMA_INSTANSI } from "@/lib/instansi";
+import { VERSI_APLIKASI } from "@/lib/changelog";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +46,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       ],
     });
   }
-  groups.push({ title: "Akun", items: [{ href: "/profil", label: "Profil & Password" }] });
+  groups.push({ title: "Akun", items: [{ href: "/profil", label: "Profil & Password" }, { href: "/riwayat-versi", label: "Riwayat Versi" }] });
 
   const instansi = NAMA_INSTANSI;
-  const shell = { groups, name: user.name ?? "", role: ROLE_LABEL[user.role], instansi };
+  const shell = { groups, name: user.name ?? "", role: ROLE_LABEL[user.role], instansi, versi: VERSI_APLIKASI };
 
   return (
     <div className="min-h-screen lg:flex">

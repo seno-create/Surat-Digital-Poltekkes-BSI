@@ -160,6 +160,9 @@ Nama instansi dan alamat Kampus 1 & 2 untuk kop, halaman login, dan laporan diat
 
 Logo instansi ada di `public/logo.png` (halaman login, header, menu, kop cetak) dan `src/lib/logo.ts` (PDF dan Excel). Ikon tab browser: `src/app/icon.png` dan `src/app/apple-icon.png`. Untuk mengganti logo, ganti ketiga lokasi tersebut.
 
+## Riwayat versi (changelog)
+Nomor versi dan daftar perubahan ada di `src/lib/changelog.ts`, tampil di menu **Akun → Riwayat Versi**. Setiap ada perubahan, tambahkan entri baru di paling atas; nomor versi di menu dan halaman login ikut berubah. Samakan juga `version` di `package.json`.
+
 ## Catatan teknis
 
 - **Batas ukuran unggahan**: Vercel membatasi body request ±4,5 MB, jadi unggahan dibatasi 4 MB (PDF/JPG/PNG/WEBP). Scan surat biasanya cukup dengan resolusi 150–200 dpi. Untuk file lebih besar perlu unggahan langsung ke Drive (resumable upload), bisa ditambahkan kemudian.

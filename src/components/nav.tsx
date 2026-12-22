@@ -46,18 +46,19 @@ export function Nav({ groups }: { groups: NavGroup[] }) {
   );
 }
 
-function UserBox({ name, role }: { name: string; role: string }) {
+function UserBox({ name, role, versi }: { name: string; role: string; versi: string }) {
   return (
     <div className="border-t border-white/10 px-3 pt-3">
       <p className="truncate text-sm font-medium">{name}</p>
       <p className="mb-1 text-xs text-brand-100/80">{role}</p>
       <LogoutButton />
+      <p className="mt-1 text-[11px] text-brand-100/80">Versi {versi}</p>
     </div>
   );
 }
 
 /** Sidebar tetap untuk layar besar (≥1024px). */
-export function Sidebar({ groups, name, role, instansi }: { groups: NavGroup[]; name: string; role: string; instansi: string }) {
+export function Sidebar({ groups, name, role, instansi, versi }: { groups: NavGroup[]; name: string; role: string; instansi: string; versi: string }) {
   return (
     <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 flex-col glass-dark border-r border-white/10 px-3 py-5 text-white lg:flex">
       <div className="mb-6 flex items-center gap-2.5 px-2">
@@ -71,7 +72,7 @@ export function Sidebar({ groups, name, role, instansi }: { groups: NavGroup[]; 
         <Nav groups={groups} />
       </div>
       <div className="mt-4">
-        <UserBox name={name} role={role} />
+        <UserBox name={name} role={role} versi={versi} />
       </div>
     </aside>
   );
@@ -94,7 +95,7 @@ function Ikon({ k }: { k: string }) {
 }
 
 /** Header atas + menu laci + navigasi bawah untuk HP dan tablet (<1024px). */
-export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]; name: string; role: string; instansi: string }) {
+export function MobileNav({ groups, name, role, instansi, versi }: { groups: NavGroup[]; name: string; role: string; instansi: string; versi: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -158,7 +159,7 @@ export function MobileNav({ groups, name, role, instansi }: { groups: NavGroup[]
             <Nav groups={groups} />
           </div>
           <div className="pb-4">
-            <UserBox name={name} role={role} />
+            <UserBox name={name} role={role} versi={versi} />
           </div>
         </aside>
       </div>

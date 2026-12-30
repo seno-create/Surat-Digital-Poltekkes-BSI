@@ -1,5 +1,6 @@
 /**
  * Isi kop surat resmi (surat keluar), mengikuti kertas kop cetak instansi.
+ * Akreditasi institusi berlaku 5 September 2023 s.d. 5 September 2028.
  * Bila akreditasi atau SK berubah: ubah teks di sini, dan ganti gambar segel public/kop/akreditasi.svg.
  */
 export const KOP_SURAT = {
@@ -11,7 +12,7 @@ export const KOP_SURAT = {
     "Kampus 2 : Jl. Purwanggan No. 35 Purwokinanti Pakualaman Yogyakarta, Telp. (0274) 580663, 085100482722",
     "http://www.poltekkes-bsi.ac.id - email: pmb@poltekkes-bsi.ac.id",
   ],
-  akreditasi: "Akreditasi Institusi B, SK.4256/SK/BANPT/XI/2017",
+  akreditasi: "Akreditasi Institusi Baik Sekali, SK.574/SK/BAN-PT/Ak/PT/IX/2023",
   prodi: [
     "D3 Farmasi (Akreditasi B)",
     "D3 Rekam Medis & Informasi Kesehatan (Akreditasi B)",

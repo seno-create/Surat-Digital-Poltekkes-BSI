@@ -23,6 +23,7 @@ export const CHANGELOG: [Rilis, ...Rilis[]] = [
     perubahan: [
       { jenis: "baru", teks: "Cetak surat keluar memakai kop resmi: kepala surat, watermark bunga, dan daftar program studi di kaki surat." },
       { jenis: "peningkatan", teks: "Surat lebih dari satu halaman tercetak rapi, dengan watermark dan kaki surat di setiap halaman." },
+      { jenis: "perbaikan", teks: "Alamat Kampus 1 diperbarui menjadi Jl. Gedongkuning Selatan No. 2 di seluruh aplikasi." },
     ],
   },
   {

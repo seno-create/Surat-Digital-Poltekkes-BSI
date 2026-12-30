@@ -8,8 +8,8 @@ Aplikasi web pengelolaan **surat masuk, disposisi berjenjang, dan surat keluar**
 |---|---|
 | **Surat Masuk** | Pencatatan agenda dengan nomor agenda otomatis per tahun (`0001/SM/2026`), pengirim, perihal, sifat, klasifikasi, unggah scan ke Google Drive, pencarian & filter (teks, sifat, status, rentang tanggal). |
 | **Disposisi** | Berjenjang: TU → Pimpinan → Kepala Unit → Staf. Pilihan instruksi baku + instruksi bebas, batas waktu, status (belum dibaca/dibaca/diproses/selesai), tanggapan, riwayat berbentuk pohon, penanda lewat batas waktu, **cetak lembar disposisi**. Surat otomatis berstatus *Selesai* saat semua disposisi ujung selesai. **Catatan pimpinan** tampil di aplikasi, lembar cetak, dan pesan WA. **Disposisi ke Yayasan Bhakti Setya Indonesia** (pimpinan, atau Admin/TU atas nama pimpinan): pilih *Persetujuan*, *Pertimbangan*, dan/atau *Diketahui* beserta catatan untuk Yayasan; tercatat di riwayat, lembar disposisi cetak, dan bisa dikirim lewat WA. **Kirim WhatsApp manual**: setelah disposisi disimpan muncul tombol WA untuk tiap penerima (pesan terisi otomatis lewat wa.me), dan penerima bisa melaporkan selesai ke pemberi disposisi lewat WA. Nomor WA diisi di Master Pengguna atau Profil. Pesan WA disposisi berisi **link masuk otomatis** untuk penerima (khusus orang itu, berlaku ±7 hari, sekali pakai, batal bila password diganti; lihat `src/lib/tautan.ts`), plus username dan kontak Admin/TU untuk reset password. |
-| **Surat Keluar** | Konsep dari template (placeholder `{{perihal}}`, `{{tanggal}}`, dll.), ajukan ke verifikator (pimpinan/kepala unit), setujui/revisi/tolak, **nomor surat otomatis** saat disetujui menurut klasifikasi & unit (format bisa diatur), tracking riwayat, pratinjau/cetak dengan kop, unggah scan bertanda tangan, tandai terkirim. |
-| **Minta Nomor Surat** | Untuk surat yang dibuat sendiri oleh unit (mis. di Word). Unit mengisi tanggal, tujuan, perihal, klasifikasi, dan unit; Admin/TU memeriksa lalu menerbitkan nomor atau mengembalikan dengan catatan. Scan bertanda tangan diunggah maksimal 3 hari kerja (Senin–Jumat, libur nasional belum diperhitungkan) setelah nomor terbit; yang lewat batas ditandai. Nomor yang tidak jadi dipakai diberi status *Batal* dan tidak bisa dihapus. Data disimpan di tabel `SuratKeluar` dengan `mintaNomor = true` dan memakai urutan nomor yang sama (`SK-<tahun>`). Admin/TU bisa mengatur nomor terakhir agar melanjutkan buku agenda. |
+| **Surat Keluar** | Konsep dari template (placeholder `{{perihal}}`, `{{tanggal}}`, dll.), ajukan ke verifikator (pimpinan/kepala unit), setujui/revisi/tolak, **nomor surat otomatis** saat disetujui menurut jenis surat, tracking riwayat, pratinjau/cetak dengan kop, unggah scan bertanda tangan, tandai terkirim. |
+| **Minta Nomor Surat** | Untuk surat yang dibuat sendiri oleh unit (mis. di Word). Unit mengisi tanggal, tujuan, perihal, jenis surat, dan unit; Admin/TU memeriksa lalu menerbitkan nomor atau mengembalikan dengan catatan. Scan bertanda tangan diunggah maksimal 3 hari kerja (Senin–Jumat, libur nasional belum diperhitungkan) setelah nomor terbit; yang lewat batas ditandai. Nomor yang tidak jadi dipakai diberi status *Batal* dan tidak bisa dihapus. Data disimpan di tabel `SuratKeluar` dengan `mintaNomor = true` dan memakai urutan nomor yang sama (`SK-<tahun>`). Admin/TU bisa mengatur nomor terakhir agar melanjutkan buku agenda. |
 | **Arsip** | Pencarian gabungan surat masuk & keluar per tahun/klasifikasi, tautan langsung ke file. |
 | **Laporan** | Empat jenis: **Ringkasan** (rekap per bulan surat masuk, keluar, dan disposisi), **Surat Masuk**, **Surat Keluar**, dan **Disposisi** (kinerja tindak lanjut per penerima, keterlambatan, rata-rata waktu selesai). Periode cepat (bulan ini, bulan lalu, triwulan, semester, tahun) atau tanggal bebas, filter sifat/status/klasifikasi, **cetak** dengan kop berlogo, **export Excel** dan **PDF** berlogo. |
 | **Dashboard** | Statistik bulan/tahun berjalan, disposisi tertunda & terlambat, surat menunggu verifikasi, grafik volume surat per bulan. |
@@ -50,7 +50,7 @@ Langkah ini membuat aplikasi bisa menyimpan scan ke Google Drive edukasi institu
 ```
 <Shared Drive>/
 ├── Surat Masuk/2026/11 - November/0001-SM-2026 Undangan Rakor.pdf
-└── Surat Keluar/2026/11 - November/001-UM-TU-XI-2026 ....pdf
+└── Surat Keluar/2026/11 - November/001-SK-POL-BSI-XI-2026 ....pdf
 ```
 
 ### 2a. Buat service account (Google Cloud Console)
@@ -104,7 +104,7 @@ Untuk mencoba alur lengkap dengan akun contoh (direktur, kabag.tu, kajur.kep, st
    SEED_ADMIN_USERNAME=admin SEED_ADMIN_PASSWORD='PasswordKuat!' npm run db:seed
    ```
 6. Ubah `NEXTAUTH_URL` menjadi domain final (mis. `https://surat.poltekkes-xxx.ac.id`) lalu redeploy. Domain kustom bisa ditambahkan di **Project → Settings → Domains**.
-7. Login sebagai admin, **segera ganti password** (menu Profil), lalu lengkapi master data: unit (kode unit dipakai di nomor surat), jabatan, klasifikasi (sesuaikan dengan pedoman klasifikasi arsip instansi), pengguna, dan template.
+7. Login sebagai admin, **segera ganti password** (menu Profil), lalu lengkapi master data: unit, jabatan, jenis surat (kodenya dipakai di nomor surat), klasifikasi, pengguna, dan template.
 
 ### Variabel lingkungan
 
@@ -117,7 +117,6 @@ Untuk mencoba alur lengkap dengan akun contoh (direktur, kabag.tu, kajur.kep, st
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | ✔* | `client_email` dari file JSON service account. |
 | `GOOGLE_PRIVATE_KEY` | ✔* | `private_key` dari file JSON (satu baris dengan `\n`). Di Vercel, tempel apa adanya termasuk `-----BEGIN PRIVATE KEY-----`. |
 | `GOOGLE_DRIVE_ROOT_ID` | ✔* | ID Shared Drive atau folder induk. |
-| `FORMAT_NOMOR_SURAT` | | Default `{urut}/{klasifikasi}/{unit}/{bulan_romawi}/{tahun}` → `001/UM/TU/XI/2026`. Token: `{urut} {klasifikasi} {unit} {bulan_romawi} {bulan} {tahun}`. |
 | `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | | Hanya dipakai saat menjalankan seed. |
 
 \* Tanpa variabel Google, aplikasi tetap berjalan tetapi unggah scan dinonaktifkan.
@@ -167,6 +166,7 @@ Nomor versi dan daftar perubahan ada di `src/lib/changelog.ts`, tampil di menu *
 ## Catatan teknis
 
 - **Batas ukuran unggahan**: Vercel membatasi body request ±4,5 MB, jadi unggahan dibatasi 4 MB (PDF/JPG/PNG/WEBP). Scan surat biasanya cukup dengan resolusi 150–200 dpi. Untuk file lebih besar perlu unggahan langsung ke Drive (resumable upload), bisa ditambahkan kemudian.
+- **Susunan nomor surat keluar** tetap di `src/lib/nomor.ts`: `001/SK/POL-BSI/XI/2026` (nomor/kode jenis surat/POL-BSI/bulan romawi/tahun).
 - **Penomoran** memakai tabel `Counter` dengan operasi atomik (`INSERT ... ON CONFLICT DO UPDATE`), jadi aman dari nomor ganda walau beberapa orang menyimpan bersamaan. Nomor agenda direset per tahun (`SM-2026`), nomor surat keluar juga per tahun (`SK-2026`).
 - **Zona waktu**: tanggal default memakai Asia/Jakarta.
 - Struktur kode:

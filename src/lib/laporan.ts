@@ -264,7 +264,7 @@ export async function buatLaporan(user: SessionUser, f: Filter): Promise<Laporan
   if (f.jenis === "keluar") {
     const rows = await prisma.suratKeluar.findMany({
       where: skWhere,
-      include: { klasifikasi: true, unit: true, createdBy: true },
+      include: { jenisSurat: true, klasifikasi: true, unit: true, createdBy: true },
       orderBy: [{ tanggalSurat: "asc" }, { noUrut: "asc" }, { createdAt: "asc" }],
     });
     const terbit = rows.filter((r) => STATUS_TERBIT.includes(r.status)).length;
@@ -281,13 +281,14 @@ export async function buatLaporan(user: SessionUser, f: Filter): Promise<Laporan
       tabel: [
         tabelRekap("Per Status", rekap(rows, (r) => label(r.status)), "Status"),
         tabelRekap("Per Unit Pengolah", rekap(rows, (r) => `${r.unit.kode} – ${r.unit.nama}`), "Unit"),
-        tabelRekap("Per Klasifikasi", rekap(rows, (r) => `${r.klasifikasi.kode} – ${r.klasifikasi.nama}`), "Klasifikasi"),
+        tabelRekap("Per Jenis Surat", rekap(rows, (r) => (r.jenisSurat ? `${r.jenisSurat.kode} – ${r.jenisSurat.nama}` : "Tanpa jenis surat")), "Jenis surat"),
+        tabelRekap("Per Klasifikasi", rekap(rows, (r) => (r.klasifikasi ? `${r.klasifikasi.kode} – ${r.klasifikasi.nama}` : "Tanpa klasifikasi")), "Klasifikasi"),
         tabelRekap("Per Sifat", rekap(rows, (r) => label(r.sifat)), "Sifat"),
         {
           judul: "Daftar Surat Keluar",
-          kolom: ["No", "Nomor Surat", "Tanggal", "Tujuan", "Perihal", "Unit", "Klas.", "Pembuat", "Status"],
+          kolom: ["No", "Nomor Surat", "Tanggal", "Tujuan", "Perihal", "Unit", "Jenis", "Pembuat", "Status"],
           lebar: [0.6, 2, 1.5, 2.2, 3.6, 0.8, 0.8, 1.6, 1.4],
-          rows: rows.map((r, i) => [i + 1, r.nomorSurat ?? "(belum bernomor)", tgl(r.tanggalSurat), r.tujuan, r.perihal, r.unit.kode, r.klasifikasi.kode, r.createdBy.nama, label(r.status)]),
+          rows: rows.map((r, i) => [i + 1, r.nomorSurat ?? "(belum bernomor)", tgl(r.tanggalSurat), r.tujuan, r.perihal, r.unit.kode, r.jenisSurat?.kode ?? "-", r.createdBy.nama, label(r.status)]),
           kolomJudul: 4,
         },
       ],

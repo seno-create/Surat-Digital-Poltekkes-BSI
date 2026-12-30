@@ -16,7 +16,8 @@ const SIFAT: Sifat[] = ["BIASA", "PENTING", "SEGERA", "RAHASIA"];
 function baca(fd: FormData) {
   const sifat = str(fd.get("sifat")) as Sifat;
   return {
-    klasifikasiId: str(fd.get("klasifikasiId")),
+    jenisSuratId: str(fd.get("jenisSuratId")),
+    klasifikasiId: strOrNull(fd.get("klasifikasiId")),
     unitId: str(fd.get("unitId")),
     templateId: strOrNull(fd.get("templateId")),
     tujuan: str(fd.get("tujuan")),
@@ -34,8 +35,8 @@ async function log(id: string, userId: string, status: StatusSuratKeluar, catata
 }
 
 async function validasi(d: ReturnType<typeof baca>, ajukan: boolean) {
-  if (!d.klasifikasiId || !d.unitId || !d.tujuan || !d.perihal || !d.isi)
-    return "Klasifikasi, unit pengolah, tujuan, perihal, dan isi surat wajib diisi.";
+  if (!d.jenisSuratId || !d.unitId || !d.tujuan || !d.perihal || !d.isi)
+    return "Jenis surat, unit pengolah, tujuan, perihal, dan isi surat wajib diisi.";
   if (ajukan) {
     if (!d.verifikatorId) return "Pilih verifikator untuk mengajukan surat.";
     const v = await prisma.user.findUnique({ where: { id: d.verifikatorId } });
@@ -73,7 +74,7 @@ export async function simpanSuratKeluar(_: FormState, fd: FormData): Promise<For
 }
 
 async function ambilUntukVerifikasi(user: SessionUser, id: string) {
-  const s = await prisma.suratKeluar.findUnique({ where: { id }, include: { klasifikasi: true, unit: true } });
+  const s = await prisma.suratKeluar.findUnique({ where: { id }, include: { jenisSurat: true } });
   if (!s || s.status !== "MENUNGGU_VERIFIKASI") return null;
   if (s.verifikatorId !== user.id && user.role !== "PIMPINAN") return null;
   return s;
@@ -88,14 +89,17 @@ export async function verifikasiSuratKeluar(_: FormState, fd: FormData): Promise
   if (!s) return { error: "Surat tidak dalam status menunggu verifikasi Anda." };
 
   if (keputusan === "setuju") {
+    // Surat yang diajukan sebelum ada pilihan jenis surat: verifikator memilihnya saat menyetujui
+    const jenis = s.jenisSurat ?? (await prisma.jenisSurat.findUnique({ where: { id: str(fd.get("jenisSuratId")) } }));
+    if (!jenis) return { error: "Pilih jenis surat." };
     const tanggal = parseDate(fd.get("tanggalSurat")) ?? todayJakarta();
     const tahun = tanggal.getUTCFullYear();
     const nomor = await prisma.$transaction(async (tx) => {
       const urut = await nextCounter(tx, `SK-${tahun}`);
-      const nomorSurat = formatNomorSurat({ urut, klasifikasi: s.klasifikasi.kode, unit: s.unit.kode, tanggal: new Date(Date.UTC(tahun, tanggal.getUTCMonth(), tanggal.getUTCDate())) });
+      const nomorSurat = formatNomorSurat({ urut, jenis: jenis.kode, tanggal: new Date(Date.UTC(tahun, tanggal.getUTCMonth(), tanggal.getUTCDate())) });
       await tx.suratKeluar.update({
         where: { id },
-        data: { status: "DISETUJUI", tahun, noUrut: urut, nomorSurat, tanggalSurat: tanggal, catatanVerifikasi: catatan, verifikatorId: user.id },
+        data: { status: "DISETUJUI", jenisSuratId: jenis.id, tahun, noUrut: urut, nomorSurat, tanggalSurat: tanggal, catatanVerifikasi: catatan, verifikatorId: user.id },
       });
       return nomorSurat;
     });

@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {s.status === "REVISI" && s.catatanVerifikasi && (
         <div className="mb-4 max-w-2xl rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm break-words text-orange-800">Catatan TU: {s.catatanVerifikasi}</div>
       )}
-      <PermintaanForm {...opsi} tanggal={inputDate(s.tanggalSurat)} data={{ id: s.id, tujuan: s.tujuan, perihal: s.perihal, klasifikasiId: s.klasifikasiId, unitId: s.unitId }} />
+      <PermintaanForm jenis={opsi.jenis} unit={opsi.unit} tanggal={inputDate(s.tanggalSurat)} data={{ id: s.id, tujuan: s.tujuan, perihal: s.perihal, jenisSuratId: s.jenisSuratId, unitId: s.unitId }} />
     </>
   );
 }

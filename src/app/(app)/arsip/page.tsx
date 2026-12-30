@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
 
   const items = [
     ...sm.map((s) => ({ id: s.id, href: `/surat-masuk/${s.id}`, jenis: "Masuk", nomor: s.nomorAgenda, tanggal: s.tanggalTerima, pihak: s.pengirim, perihal: s.perihal, klas: s.klasifikasi?.kode, status: s.status, file: s.fileId })),
-    ...sk.map((s) => ({ id: s.id, href: `/surat-keluar/${s.id}`, jenis: "Keluar", nomor: s.nomorSurat ?? "-", tanggal: s.tanggalSurat, pihak: s.tujuan, perihal: s.perihal, klas: s.klasifikasi.kode, status: s.status, file: s.fileId })),
+    ...sk.map((s) => ({ id: s.id, href: `/surat-keluar/${s.id}`, jenis: "Keluar", nomor: s.nomorSurat ?? "-", tanggal: s.tanggalSurat, pihak: s.tujuan, perihal: s.perihal, klas: s.klasifikasi?.kode, status: s.status, file: s.fileId })),
   ].sort((a, b) => (b.tanggal?.getTime() ?? 0) - (a.tanggal?.getTime() ?? 0));
 
   const tahunList = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);

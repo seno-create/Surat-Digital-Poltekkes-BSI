@@ -18,7 +18,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const s = await prisma.suratKeluar.findFirst({
     where: { id, ...suratKeluarScope(user) },
     include: {
-      klasifikasi: true, unit: true, createdBy: true, verifikator: true, template: true,
+      jenisSurat: true, klasifikasi: true, unit: true, createdBy: true, verifikator: true, template: true,
       logs: { include: { user: true }, orderBy: { createdAt: "asc" } },
     },
   });
@@ -28,6 +28,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const pemilik = s.createdById === user.id || user.role === "ADMIN";
   const bisaEdit = pemilik && ["DRAFT", "REVISI"].includes(s.status);
   const bisaVerif = s.status === "MENUNGGU_VERIFIKASI" && (s.verifikatorId === user.id || user.role === "PIMPINAN");
+  const jenisList = bisaVerif && !s.jenisSuratId ? await prisma.jenisSurat.findMany({ where: { aktif: true }, orderBy: { nama: "asc" } }) : [];
   const bisaKirim = pemilik && ["DISETUJUI", "TERKIRIM"].includes(s.status);
   const bisaHapus = !s.nomorSurat && (user.role === "ADMIN" || (s.createdById === user.id && ["DRAFT", "REVISI", "DITOLAK"].includes(s.status)));
   const bisaBatal = user.role === "ADMIN" && ["DISETUJUI", "TERKIRIM"].includes(s.status);
@@ -54,7 +55,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <Field label="Status"><Badge value={s.status} /></Field>
               <Field label="Nomor Surat"><span className="font-mono">{s.nomorSurat ?? "-"}</span></Field>
               <Field label="Tanggal Surat">{tgl(s.tanggalSurat)}</Field>
-              <Field label="Klasifikasi">{s.klasifikasi.kode} – {s.klasifikasi.nama}</Field>
+              <Field label="Jenis Surat">{s.jenisSurat ? `${s.jenisSurat.nama} (${s.jenisSurat.kode})` : "-"}</Field>
+              <Field label="Klasifikasi Arsip">{s.klasifikasi ? `${s.klasifikasi.kode} – ${s.klasifikasi.nama}` : "-"}</Field>
               <Field label="Unit Pengolah">{s.unit.nama}</Field>
               <Field label="Sifat"><Badge value={s.sifat} /></Field>
               <div className="col-span-2"><Field label="Tujuan">{s.tujuan}</Field></div>
@@ -76,6 +78,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <h2 className="mb-3 font-semibold">Verifikasi</h2>
               <ActionForm action={verifikasiSuratKeluar} className="space-y-3">
                 <input type="hidden" name="id" value={s.id} />
+                {jenisList.length > 0 && (
+                  <div>
+                    <label className="lbl">Jenis surat (jika disetujui)</label>
+                    <select name="jenisSuratId" className="input" defaultValue="">
+                      <option value="">Pilih jenis surat</option>
+                      {jenisList.map((j) => <option key={j.id} value={j.id}>{j.nama} ({j.kode})</option>)}
+                    </select>
+                  </div>
+                )}
                 <div>
                   <label className="lbl">Tanggal Surat (jika disetujui)</label>
                   <input type="date" name="tanggalSurat" className="input" defaultValue={inputDate(todayJakarta())} />

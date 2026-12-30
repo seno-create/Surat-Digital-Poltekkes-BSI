@@ -35,11 +35,11 @@ export async function simpanPermintaan(_: FormState, fd: FormData): Promise<Form
   const d = {
     tujuan: str(fd.get("tujuan")),
     perihal: str(fd.get("perihal")),
-    klasifikasiId: str(fd.get("klasifikasiId")),
+    jenisSuratId: str(fd.get("jenisSuratId")),
     unitId: str(fd.get("unitId")),
   };
   if (!tanggalSurat) return { error: "Tanggal surat belum diisi atau tahunnya tidak wajar." };
-  if (!d.tujuan || !d.perihal || !d.klasifikasiId || !d.unitId) return { error: "Tujuan, perihal, klasifikasi, dan unit wajib diisi." };
+  if (!d.tujuan || !d.perihal || !d.jenisSuratId || !d.unitId) return { error: "Tujuan, perihal, jenis surat, dan unit wajib diisi." };
 
   let suratId = id;
   if (id) {
@@ -83,22 +83,22 @@ export async function periksaPermintaan(_: FormState, fd: FormData): Promise<For
 
   const tanggalSurat = bacaTanggal(fd);
   if (!tanggalSurat) return { error: "Tanggal surat belum diisi atau tahunnya tidak wajar." };
-  const [klasifikasi, unit] = await Promise.all([
-    prisma.klasifikasi.findUnique({ where: { id: str(fd.get("klasifikasiId")) } }),
+  const [jenis, unit] = await Promise.all([
+    prisma.jenisSurat.findUnique({ where: { id: str(fd.get("jenisSuratId")) } }),
     prisma.unit.findUnique({ where: { id: str(fd.get("unitId")) } }),
   ]);
-  if (!klasifikasi || !unit) return { error: "Pilih klasifikasi dan unit." };
+  if (!jenis || !unit) return { error: "Pilih jenis surat dan unit." };
   const tahun = tanggalSurat.getUTCFullYear();
 
   const nomorSurat = await prisma.$transaction(async (tx) => {
     // Kunci baris lebih dulu, sehingga ketukan ganda tidak menghabiskan dua nomor
     const n = await tx.suratKeluar.updateMany({
       where: { id, mintaNomor: true, status: "MENUNGGU_NOMOR" },
-      data: { status: "NOMOR_TERBIT", tanggalSurat, klasifikasiId: klasifikasi.id, unitId: unit.id, verifikatorId: user.id, catatanVerifikasi: catatan, batasArsip: tambahHariKerja(todayJakarta(), BATAS_ARSIP_HARI_KERJA) },
+      data: { status: "NOMOR_TERBIT", tanggalSurat, jenisSuratId: jenis.id, klasifikasiId: strOrNull(fd.get("klasifikasiId")), unitId: unit.id, verifikatorId: user.id, catatanVerifikasi: catatan, batasArsip: tambahHariKerja(todayJakarta(), BATAS_ARSIP_HARI_KERJA) },
     });
     if (!n.count) return null;
     const urut = await nextCounter(tx, `SK-${tahun}`);
-    const nomor = formatNomorSurat({ urut, klasifikasi: klasifikasi.kode, unit: unit.kode, tanggal: tanggalSurat });
+    const nomor = formatNomorSurat({ urut, jenis: jenis.kode, tanggal: tanggalSurat });
     await tx.suratKeluar.update({ where: { id }, data: { tahun, noUrut: urut, nomorSurat: nomor } });
     return nomor;
   });

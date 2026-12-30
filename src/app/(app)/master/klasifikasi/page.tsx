@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const e = rows.find((r) => r.id === edit);
   return (
     <>
-      <PageHeader title="Klasifikasi Surat" />
+      <PageHeader title="Klasifikasi Arsip" />
       <div className="grid gap-5 lg:grid-cols-3">
         <ActionForm action={simpanMaster} className="card space-y-3" key={e?.id ?? "baru"}>
           <h2 className="font-semibold">{e ? "Edit Klasifikasi" : "Tambah Klasifikasi"}</h2>

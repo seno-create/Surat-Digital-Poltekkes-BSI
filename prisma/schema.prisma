@@ -81,6 +81,17 @@ model Klasifikasi {
   suratKeluar SuratKeluar[]
 }
 
+/** Jenis surat keluar; kodenya menjadi bagian nomor surat. */
+model JenisSurat {
+  id        String   @id @default(cuid())
+  kode      String   @unique
+  nama      String
+  aktif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  suratKeluar SuratKeluar[]
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -187,8 +198,10 @@ model SuratKeluar {
   tahun             Int?
   noUrut            Int?
   nomorSurat        String?           @unique
-  klasifikasiId     String
-  klasifikasi       Klasifikasi       @relation(fields: [klasifikasiId], references: [id])
+  jenisSuratId      String? // kosong hanya pada surat sebelum v1.10.0
+  jenisSurat        JenisSurat?       @relation(fields: [jenisSuratId], references: [id], onDelete: Restrict)
+  klasifikasiId     String?
+  klasifikasi       Klasifikasi?      @relation(fields: [klasifikasiId], references: [id], onDelete: Restrict)
   unitId            String
   unit              Unit              @relation(fields: [unitId], references: [id])
   templateId        String?

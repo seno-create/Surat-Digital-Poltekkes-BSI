@@ -17,6 +17,16 @@ export type Rilis = {
 
 export const CHANGELOG: [Rilis, ...Rilis[]] = [
   {
+    versi: "1.10.0",
+    tanggal: "2026-12-30",
+    judul: "Susunan nomor dan jenis surat kampus",
+    perubahan: [
+      { jenis: "peningkatan", teks: "Nomor surat keluar yang baru terbit memakai susunan kampus: nomor/jenis surat/POL-BSI/bulan romawi/tahun. Nomor yang sudah terbit tidak berubah." },
+      { jenis: "baru", teks: "Pilihan jenis surat (SK, ST, UND, dan lainnya) saat minta nomor dan membuat surat keluar. Admin/TU bisa mengubah daftarnya di menu Jenis Surat." },
+      { jenis: "peningkatan", teks: "Klasifikasi arsip pada surat keluar sekarang boleh dikosongkan." },
+    ],
+  },
+  {
     versi: "1.9.0",
     tanggal: "2026-12-30",
     judul: "Kop surat resmi di surat keluar",

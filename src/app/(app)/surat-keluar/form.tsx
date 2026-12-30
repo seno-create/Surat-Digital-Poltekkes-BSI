@@ -7,14 +7,14 @@ import { simpanSuratKeluar } from "./actions";
 type Opt = { id: string; label: string };
 type Tpl = { id: string; nama: string; isi: string };
 type Data = {
-  id: string; klasifikasiId: string; unitId: string; templateId: string | null; tujuan: string; perihal: string;
+  id: string; jenisSuratId: string | null; klasifikasiId: string | null; unitId: string; templateId: string | null; tujuan: string; perihal: string;
   sifat: string; lampiran: string | null; isi: string; penandatangan: string | null; verifikatorId: string | null;
 };
 
 export function SuratKeluarForm({
-  klasifikasi, unit, verifikator, template, defaultUnitId, data,
+  jenis, klasifikasi, unit, verifikator, template, defaultUnitId, data,
 }: {
-  klasifikasi: Opt[]; unit: Opt[]; verifikator: Opt[]; template: Tpl[]; defaultUnitId?: string | null; data?: Data;
+  jenis: Opt[]; klasifikasi: Opt[]; unit: Opt[]; verifikator: Opt[]; template: Tpl[]; defaultUnitId?: string | null; data?: Data;
 }) {
   const isiRef = useRef<HTMLTextAreaElement>(null);
   return (
@@ -39,9 +39,16 @@ export function SuratKeluarForm({
           </select>
         </div>
         <div>
-          <label className="lbl">Klasifikasi *</label>
-          <select name="klasifikasiId" className="input" defaultValue={data?.klasifikasiId ?? ""} required>
+          <label className="lbl">Jenis Surat *</label>
+          <select name="jenisSuratId" className="input" defaultValue={data?.jenisSuratId ?? ""} required>
             <option value="">— Pilih —</option>
+            {jenis.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="lbl">Klasifikasi Arsip (opsional)</label>
+          <select name="klasifikasiId" className="input" defaultValue={data?.klasifikasiId ?? ""}>
+            <option value="">— Tanpa klasifikasi —</option>
             {klasifikasi.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
           </select>
         </div>

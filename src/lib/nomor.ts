@@ -15,18 +15,22 @@ export function formatNomorAgenda(urut: number, tahun: number) {
   return `${String(urut).padStart(4, "0")}/SM/${tahun}`;
 }
 
+/**
+ * Susunan nomor surat keluar kampus: nomor/jenis surat/POL-BSI/bulan/tahun.
+ * Sengaja tetap di kode (env FORMAT_NOMOR_SURAT tidak lagi dibaca) agar nilai lama di Vercel tidak menimpanya.
+ */
+export const FORMAT_NOMOR_SURAT = "{urut}/{jenis}/POL-BSI/{bulan_romawi}/{tahun}";
+
 export function formatNomorSurat(opts: {
   urut: number;
-  klasifikasi: string;
-  unit: string;
+  /** Kode jenis surat, mis. SK */
+  jenis: string;
   tanggal: Date;
 }) {
-  const fmt = process.env.FORMAT_NOMOR_SURAT || "{urut}/{klasifikasi}/{unit}/{bulan_romawi}/{tahun}";
   const bulan = opts.tanggal.getMonth();
-  return fmt
+  return FORMAT_NOMOR_SURAT
     .replace("{urut}", String(opts.urut).padStart(3, "0"))
-    .replace("{klasifikasi}", opts.klasifikasi)
-    .replace("{unit}", opts.unit)
+    .replace("{jenis}", opts.jenis)
     .replace("{bulan_romawi}", ROMAWI[bulan])
     .replace("{bulan}", String(bulan + 1).padStart(2, "0"))
     .replace("{tahun}", String(opts.tanggal.getFullYear()));

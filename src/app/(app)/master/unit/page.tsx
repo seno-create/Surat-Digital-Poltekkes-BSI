@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           <h2 className="font-semibold">{e ? "Edit Unit" : "Tambah Unit"}</h2>
           <input type="hidden" name="entitas" value="unit" />
           {e && <input type="hidden" name="id" value={e.id} />}
-          <div><label className="lbl">Kode (dipakai di nomor surat)</label><input name="kode" className="input" defaultValue={e?.kode} placeholder="mis. TU, KEP, AKD" required /></div>
+          <div><label className="lbl">Kode</label><input name="kode" className="input" defaultValue={e?.kode} placeholder="mis. TU, KEP, AKD" required /></div>
           <div><label className="lbl">Nama Unit</label><input name="nama" className="input" defaultValue={e?.nama} required /></div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={e?.aktif ?? true} /> Aktif</label>
           <div className="flex gap-2"><SubmitButton>Simpan</SubmitButton>{e && <BatalLink />}</div>

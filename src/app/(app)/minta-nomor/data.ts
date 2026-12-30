@@ -4,11 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { todayJakarta } from "@/lib/format";
 
 export async function opsiNomor() {
-  const [klasifikasi, unit] = await Promise.all([
+  const [jenis, klasifikasi, unit] = await Promise.all([
+    prisma.jenisSurat.findMany({ where: { aktif: true }, orderBy: { nama: "asc" } }),
     prisma.klasifikasi.findMany({ orderBy: { kode: "asc" } }),
     prisma.unit.findMany({ where: { aktif: true }, orderBy: { nama: "asc" } }),
   ]);
   return {
+    jenis: jenis.map((j) => ({ id: j.id, label: `${j.nama} (${j.kode})` })),
     klasifikasi: klasifikasi.map((k) => ({ id: k.id, label: `${k.kode} – ${k.nama}` })),
     unit: unit.map((u) => ({ id: u.id, label: `${u.kode} – ${u.nama}` })),
   };

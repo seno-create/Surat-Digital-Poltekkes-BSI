@@ -11,7 +11,7 @@ export default async function Page() {
     <>
       <PageHeader title="Minta Nomor Surat" />
       <p className="mb-4 max-w-2xl text-sm text-slate-600">Untuk surat yang sudah Anda buat sendiri. Isi suratnya tidak perlu diketik ulang. Nomor terbit setelah diperiksa Admin/TU.</p>
-      <PermintaanForm {...opsi} tanggal={inputDate(todayJakarta())} defaultUnitId={user.unitId} />
+      <PermintaanForm jenis={opsi.jenis} unit={opsi.unit} tanggal={inputDate(todayJakarta())} defaultUnitId={user.unitId} />
     </>
   );
 }

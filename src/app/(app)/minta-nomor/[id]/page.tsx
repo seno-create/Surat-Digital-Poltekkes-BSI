@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const s = await prisma.suratKeluar.findFirst({
     where: { AND: [{ id }, suratKeluarScope(user)] },
-    include: { klasifikasi: true, unit: true, createdBy: true, logs: { include: { user: true }, orderBy: { createdAt: "asc" } } },
+    include: { jenisSurat: true, klasifikasi: true, unit: true, createdBy: true, logs: { include: { user: true }, orderBy: { createdAt: "asc" } } },
   });
   if (!s) notFound();
   if (!s.mintaNomor) redirect(`/surat-keluar/${id}`);
@@ -103,9 +103,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <Field label="Tanggal surat">{tgl(s.tanggalSurat)}</Field>
               <div className="col-span-2"><Field label="Tujuan">{s.tujuan}</Field></div>
               <div className="col-span-2"><Field label="Perihal">{s.perihal}</Field></div>
-              <Field label="Klasifikasi">{s.klasifikasi.kode} – {s.klasifikasi.nama}</Field>
+              <Field label="Jenis surat">{s.jenisSurat ? `${s.jenisSurat.nama} (${s.jenisSurat.kode})` : "-"}</Field>
               <Field label="Unit">{s.unit.nama}</Field>
-              <div className="col-span-2"><Field label="Peminta">{s.createdBy.nama}</Field></div>
+              <Field label="Peminta">{s.createdBy.nama}</Field>
+              {s.klasifikasi && <Field label="Klasifikasi arsip">{s.klasifikasi.kode} – {s.klasifikasi.nama}</Field>}
               {s.status !== "REVISI" && s.catatanVerifikasi && (
                 <div className="col-span-2"><Field label={s.status === "BATAL" ? "Alasan batal" : "Catatan TU"}>{s.catatanVerifikasi}</Field></div>
               )}
@@ -119,7 +120,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <h2 className="mb-3 font-semibold">Periksa dan beri nomor</h2>
               <ActionForm action={periksaPermintaan} className="space-y-3">
                 <input type="hidden" name="id" value={s.id} />
-                <PilihNomor {...opsi} tanggal={inputDate(s.tanggalSurat)} klasifikasiId={s.klasifikasiId} unitId={s.unitId} />
+                <PilihNomor jenis={opsi.jenis} unit={opsi.unit} tanggal={inputDate(s.tanggalSurat)} jenisSuratId={s.jenisSuratId} unitId={s.unitId} />
+                <div>
+                  <label className="lbl" htmlFor="klasifikasiId">Klasifikasi arsip (opsional)</label>
+                  <select id="klasifikasiId" name="klasifikasiId" className="input" defaultValue={s.klasifikasiId ?? ""}>
+                    <option value="">Tanpa klasifikasi</option>
+                    {opsi.klasifikasi.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+                  </select>
+                </div>
                 <div>
                   <label className="lbl" htmlFor="catatan">Catatan</label>
                   <textarea id="catatan" name="catatan" rows={2} className="input" placeholder="Wajib diisi bila dikembalikan" />

@@ -19,7 +19,7 @@ function pesanUnik(e: unknown) {
   return "Terjadi kesalahan saat menyimpan.";
 }
 
-type Entitas = "unit" | "jabatan" | "klasifikasi" | "template";
+type Entitas = "unit" | "jabatan" | "klasifikasi" | "template" | "jenis-surat";
 
 export async function simpanMaster(_: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser(["ADMIN"]);
@@ -39,6 +39,11 @@ export async function simpanMaster(_: FormState, fd: FormData): Promise<FormStat
       const data = { kode: str(fd.get("kode")), nama: str(fd.get("nama")), keterangan: strOrNull(fd.get("keterangan")) };
       if (!data.kode || !data.nama) return { error: "Kode dan nama wajib diisi." };
       rec = id ? await prisma.klasifikasi.update({ where: { id }, data }) : await prisma.klasifikasi.create({ data });
+    } else if (entitas === "jenis-surat") {
+      const data = { kode: str(fd.get("kode")).toUpperCase(), nama: str(fd.get("nama")), aktif: fd.get("aktif") === "on" };
+      if (!data.kode || !data.nama) return { error: "Kode dan nama wajib diisi." };
+      if (!/^[A-Z0-9.-]{1,12}$/.test(data.kode)) return { error: "Kode hanya huruf, angka, titik, atau strip, tanpa spasi dan garis miring." };
+      rec = id ? await prisma.jenisSurat.update({ where: { id }, data }) : await prisma.jenisSurat.create({ data });
     } else if (entitas === "template") {
       const data = { nama: str(fd.get("nama")), jenis: str(fd.get("jenis")) || "Surat Dinas", isi: str(fd.get("isi")), aktif: fd.get("aktif") === "on" };
       if (!data.nama || !data.isi) return { error: "Nama dan isi template wajib diisi." };
@@ -60,6 +65,7 @@ export async function hapusMaster(_: FormState, fd: FormData): Promise<FormState
     if (entitas === "unit") await prisma.unit.delete({ where: { id } });
     else if (entitas === "jabatan") await prisma.jabatan.delete({ where: { id } });
     else if (entitas === "klasifikasi") await prisma.klasifikasi.delete({ where: { id } });
+    else if (entitas === "jenis-surat") await prisma.jenisSurat.delete({ where: { id } });
     else if (entitas === "template") await prisma.templateSurat.delete({ where: { id } });
     await audit(user.id, "DELETE", entitas, id);
   } catch (e) {

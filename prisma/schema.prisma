@@ -43,6 +43,11 @@ enum StatusSuratKeluar {
   DISETUJUI
   DITOLAK
   TERKIRIM
+  // Alur Minta Nomor (surat dibuat sendiri oleh unit)
+  MENUNGGU_NOMOR
+  NOMOR_TERBIT
+  SELESAI
+  BATAL // nomor tidak jadi dipakai; tetap tercatat agar urutan utuh
 }
 
 model Unit {
@@ -193,7 +198,9 @@ model SuratKeluar {
   perihal           String
   sifat             Sifat             @default(BIASA)
   lampiran          String?
-  isi               String
+  isi               String // kosong untuk permintaan nomor
+  mintaNomor        Boolean           @default(false) // true = lewat menu Minta Nomor Surat
+  batasArsip        DateTime?         @db.Date // batas unggah scan bertanda tangan
   penandatangan     String?
   status            StatusSuratKeluar @default(DRAFT)
   verifikatorId     String?

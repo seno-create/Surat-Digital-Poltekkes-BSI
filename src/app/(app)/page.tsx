@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { menungguDisposisiWhere, suratKeluarScope, suratMasukScope } from "@/lib/akses";
+import type { Prisma } from "@prisma/client";
+import { menungguDisposisiWhere, perluTindakanNomorWhere, suratKeluarScope, suratMasukScope } from "@/lib/akses";
 import { BULAN, tgl, todayJakarta } from "@/lib/format";
 import { Badge } from "@/components/ui";
 
@@ -47,6 +48,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         prisma.suratMasuk.count({ where: { AND: [smScope, menungguWhere] } }),
       ])
     : [[], 0];
+  // Minta nomor: TU melihat yang menunggu nomor, lainnya melihat miliknya yang belum tuntas
+  const nomorWhere: Prisma.SuratKeluarWhereInput =
+    user.role === "ADMIN" ? perluTindakanNomorWhere(user) : { mintaNomor: true, createdById: user.id, status: { in: ["REVISI", "NOMOR_TERBIT"] } };
+  const [nomorList, jmlNomor] = await Promise.all([
+    prisma.suratKeluar.findMany({ where: nomorWhere, include: { unit: true }, orderBy: { createdAt: "asc" }, take: 5 }),
+    prisma.suratKeluar.count({ where: nomorWhere }),
+  ]);
   const judulMenunggu = user.role === "ADMIN" ? "Surat baru belum diteruskan ke pimpinan" : "Surat menunggu disposisi Anda";
 
   const bulanSM = Array(12).fill(0);
@@ -79,9 +87,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <h1 className="mt-0.5 break-words text-xl font-bold leading-tight text-slate-800 sm:text-2xl">Selamat datang, {user.name}</h1>
             <span className="mt-2 inline-block rounded-full border border-white/80 bg-white/60 px-2.5 py-0.5 text-xs font-medium text-slate-700">{ROLE_LABEL[user.role]}</span>
           </div>
-          <div className={`grid shrink-0 gap-2 sm:flex ${user.role === "ADMIN" ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className={`grid shrink-0 gap-2 sm:flex ${user.role === "ADMIN" ? "grid-cols-2 max-sm:[&>*:first-child]:col-span-2" : "grid-cols-2"}`}>
             {user.role === "ADMIN" && <Link href="/surat-masuk/baru" className="btn-primary">+ Surat masuk</Link>}
-            <Link href="/surat-keluar/baru" className={user.role === "ADMIN" ? "btn-glass" : "btn-primary"}>+ Surat keluar</Link>
+            <Link href="/minta-nomor/baru" className={user.role === "ADMIN" ? "btn-glass" : "btn-primary"}>Minta nomor</Link>
+            <Link href="/surat-keluar/baru" className="btn-glass">+ Surat keluar</Link>
           </div>
         </div>
       </section>
@@ -119,6 +128,31 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {jmlNomor > 0 && (
+        <section className="card mb-4 !border-amber-200 !bg-amber-50/75 sm:mb-5">
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <h2 className="font-semibold text-slate-800">
+              {user.role === "ADMIN" ? "Permintaan nomor surat" : "Nomor surat perlu ditindaklanjuti"}
+              <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-sm text-white">{jmlNomor}</span>
+            </h2>
+            <Link href={user.role === "ADMIN" ? "/minta-nomor?tampil=menunggu" : "/minta-nomor"} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">Lihat semua ›</Link>
+          </div>
+          <ul className="-mx-2 space-y-1">
+            {nomorList.map((n) => (
+              <li key={n.id}>
+                <Link href={`/minta-nomor/${n.id}`} className="flex items-start justify-between gap-3 rounded-xl px-2 py-2.5 transition hover:bg-white/60 active:bg-white/80">
+                  <span className="min-w-0">
+                    <span className="block font-medium break-words text-brand-700">{n.perihal}</span>
+                    <span className="block text-xs text-slate-600">{n.nomorSurat ?? n.unit.nama}{n.batasArsip && (n.batasArsip < today ? <span className="font-medium text-red-600"> · scan lewat batas {tgl(n.batasArsip)}</span> : ` · unggah scan paling lambat ${tgl(n.batasArsip)}`)}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-medium text-brand-700">{user.role === "ADMIN" ? "Beri nomor ›" : n.status === "REVISI" ? "Perbaiki ›" : "Unggah ›"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

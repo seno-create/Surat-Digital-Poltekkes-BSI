@@ -45,13 +45,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     <>
       <PageHeader title="Surat Keluar">
         {bisaVerif && <Link href="/surat-keluar?verif=1" className="btn-secondary">Perlu Verifikasi Saya</Link>}
+        <Link href="/minta-nomor/baru" className="btn-secondary">Minta Nomor Saja</Link>
         <Link href="/surat-keluar/baru" className="btn-primary">+ Buat Surat Keluar</Link>
       </PageHeader>
       <form className="card mb-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <input name="q" defaultValue={sp.q} placeholder="Cari perihal, tujuan, nomor..." className="input col-span-2 sm:max-w-sm" />
         <select name="status" defaultValue={sp.status ?? ""} className="input col-span-2 sm:max-w-xs">
           <option value="">Semua status</option>
-          {["DRAFT", "MENUNGGU_VERIFIKASI", "REVISI", "DISETUJUI", "DITOLAK", "TERKIRIM"].map((s) => (
+          {["DRAFT", "MENUNGGU_VERIFIKASI", "REVISI", "DISETUJUI", "DITOLAK", "TERKIRIM", "MENUNGGU_NOMOR", "NOMOR_TERBIT", "SELESAI", "BATAL"].map((s) => (
             <option key={s} value={s}>{s.replace("_", " ")}</option>
           ))}
         </select>

@@ -1,6 +1,7 @@
 import type { Prisma, Role } from "@prisma/client";
 import type { SessionUser } from "./auth";
 import { prisma } from "./prisma";
+import { todayJakarta } from "./format";
 
 /** Filter surat masuk yang boleh dilihat user. Admin & pimpinan: semua; lainnya: yang pernah didisposisikan kepadanya. */
 export function suratMasukScope(user: SessionUser): Prisma.SuratMasukWhereInput {
@@ -68,4 +69,14 @@ export function menungguDisposisiWhere(user: SessionUser): Prisma.SuratMasukWher
     };
   if (user.role === "ADMIN") return { status: "BARU", disposisi: { none: {} } };
   return null;
+}
+
+/**
+ * Permintaan nomor yang menunggu tindakan user:
+ * - Admin/TU: permintaan yang belum diberi nomor.
+ * - Lainnya: miliknya yang dikembalikan TU, atau sudah bernomor tetapi scan lewat batas.
+ */
+export function perluTindakanNomorWhere(user: SessionUser): Prisma.SuratKeluarWhereInput {
+  if (user.role === "ADMIN") return { mintaNomor: true, status: "MENUNGGU_NOMOR" };
+  return { mintaNomor: true, createdById: user.id, OR: [{ status: "REVISI" }, { status: "NOMOR_TERBIT", batasArsip: { lt: todayJakarta() } }] };
 }

@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { suratKeluarScope, suratMasukScope } from "@/lib/akses";
+import { STATUS_TERBIT } from "@/lib/nomor";
 import { tgl } from "@/lib/format";
 import { Badge, Empty, PageHeader } from "@/components/ui";
 
@@ -27,7 +28,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     AND: [
       suratKeluarScope(user),
       { tahun },
-      { status: { in: ["DISETUJUI", "TERKIRIM"] } },
+      { status: { in: STATUS_TERBIT } },
       sp.klasifikasiId ? { klasifikasiId: sp.klasifikasiId } : {},
       q ? { OR: [{ perihal: { contains: q, mode: "insensitive" } }, { tujuan: { contains: q, mode: "insensitive" } }, { nomorSurat: { contains: q, mode: "insensitive" } }] } : {},
     ],

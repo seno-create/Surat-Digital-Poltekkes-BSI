@@ -39,8 +39,8 @@ type DisposisiRingkas = { instruksi: string; catatan: string | null; batasWaktu:
 
 /** Baris info login: username aplikasi (password tidak bisa ditampilkan karena tersimpan terenkripsi/hash). */
 /** Kontak Admin/TU untuk reset password (bisa diganti lewat env ADMIN_TU_NAMA & ADMIN_TU_WA). */
-const ADMIN_TU_NAMA = process.env.ADMIN_TU_NAMA || "Ibu Lucy Chandrayanti, S.T.";
-const ADMIN_TU_WA = process.env.ADMIN_TU_WA || "6281326784233";
+export const ADMIN_TU_NAMA = process.env.ADMIN_TU_NAMA || "Ibu Lucy Chandrayanti, S.T.";
+export const ADMIN_TU_WA = process.env.ADMIN_TU_WA || "6281326784233";
 
 function infoLogin(username?: string | null, adaLinkMasuk = false) {
   return username
@@ -133,4 +133,39 @@ export function pesanYayasan(p: { dari: string; surat: SuratRingkas; untuk: stri
     `Dari: ${p.dari}`,
   ];
   return baris.join("\n");
+}
+
+type NomorRingkas = { tujuan: string; perihal: string; unit: string };
+
+/** Dari unit ke TU: ada permintaan nomor yang perlu diperiksa. */
+export function pesanMintaNomor(p: { dari: string; surat: NomorRingkas & { tanggal: Date | null }; url: string }) {
+  return [
+    `*PERMINTAAN NOMOR SURAT*`,
+    `Yth. ${ADMIN_TU_NAMA}`,
+    ``,
+    `Tanggal : ${tgl(p.surat.tanggal)}`,
+    `Tujuan  : ${p.surat.tujuan}`,
+    `Perihal : *${p.surat.perihal}*`,
+    `Unit    : ${p.surat.unit}`,
+    ``,
+    `Mohon diperiksa dan diberi nomor: ${p.url}`,
+    ``,
+    `Dari: ${p.dari}`,
+  ].join("\n");
+}
+
+/** Dari TU ke peminta: nomor sudah terbit. */
+export function pesanNomorTerbit(p: { kepada: string; dari: string; nomor: string; batas: Date | null; surat: NomorRingkas; url: string }) {
+  return [
+    `*NOMOR SURAT SUDAH TERBIT*`,
+    `Yth. ${p.kepada}`,
+    ``,
+    `Nomor   : *${p.nomor}*`,
+    `Tujuan  : ${p.surat.tujuan}`,
+    `Perihal : ${p.surat.perihal}`,
+    ``,
+    `Setelah surat ditandatangani dan distempel, mohon unggah scannya${p.batas ? ` paling lambat *${tgl(p.batas)}*` : ""} di: ${p.url}`,
+    ``,
+    `Dari: ${p.dari}`,
+  ].join("\n");
 }

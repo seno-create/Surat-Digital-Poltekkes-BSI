@@ -2,6 +2,7 @@ import type { Prisma, Sifat, StatusDisposisi, StatusSuratKeluar, StatusSuratMasu
 import type { SessionUser } from "./auth";
 import { prisma } from "./prisma";
 import { suratKeluarScope, suratMasukScope } from "./akses";
+import { STATUS_TERBIT } from "./nomor";
 import { BULAN, label, parseDate, tgl, todayJakarta } from "./format";
 
 export type Jenis = "ringkasan" | "masuk" | "keluar" | "disposisi";
@@ -14,7 +15,7 @@ export const JENIS: { id: Jenis; label: string }[] = [
 
 export const STATUS_PER_JENIS: Record<Exclude<Jenis, "ringkasan">, string[]> = {
   masuk: ["BARU", "DIDISPOSISI", "SELESAI", "DIARSIPKAN"],
-  keluar: ["DRAFT", "MENUNGGU_VERIFIKASI", "REVISI", "DISETUJUI", "DITOLAK", "TERKIRIM"],
+  keluar: ["DRAFT", "MENUNGGU_VERIFIKASI", "REVISI", "DISETUJUI", "DITOLAK", "TERKIRIM", "MENUNGGU_NOMOR", "NOMOR_TERBIT", "SELESAI", "BATAL"],
   disposisi: ["BELUM_DIBACA", "DIBACA", "DIPROSES", "SELESAI", "TERLAMBAT"],
 };
 
@@ -266,15 +267,15 @@ export async function buatLaporan(user: SessionUser, f: Filter): Promise<Laporan
       include: { klasifikasi: true, unit: true, createdBy: true },
       orderBy: [{ tanggalSurat: "asc" }, { noUrut: "asc" }, { createdAt: "asc" }],
     });
-    const terbit = rows.filter((r) => r.status === "DISETUJUI" || r.status === "TERKIRIM").length;
-    const menunggu = rows.filter((r) => r.status === "MENUNGGU_VERIFIKASI").length;
+    const terbit = rows.filter((r) => STATUS_TERBIT.includes(r.status)).length;
+    const menunggu = rows.filter((r) => r.status === "MENUNGGU_VERIFIKASI" || r.status === "MENUNGGU_NOMOR").length;
     return {
       ...base,
       judul: "Laporan Surat Keluar",
       kpi: [
         { label: "Total surat keluar", nilai: rows.length },
-        { label: "Terbit (disetujui/terkirim)", nilai: terbit },
-        { label: "Menunggu verifikasi", nilai: menunggu, warn: menunggu > 0 },
+        { label: "Sudah bernomor", nilai: terbit },
+        { label: "Menunggu verifikasi/nomor", nilai: menunggu, warn: menunggu > 0 },
         { label: "Revisi / ditolak", nilai: rows.filter((r) => r.status === "REVISI" || r.status === "DITOLAK").length },
       ],
       tabel: [
@@ -384,7 +385,7 @@ export async function buatLaporan(user: SessionUser, f: Filter): Promise<Laporan
   const mDpSelesai = hitung(dp.filter((r) => r.status === "SELESAI").map((r) => r.createdAt));
   const dpSelesai = dp.filter((d) => d.status === "SELESAI").length;
   const dpTelat = dp.filter((d) => d.status !== "SELESAI" && d.batasWaktu && d.batasWaktu < today).length;
-  const skTerbit = sk.filter((r) => r.status === "DISETUJUI" || r.status === "TERKIRIM").length;
+  const skTerbit = sk.filter((r) => STATUS_TERBIT.includes(r.status)).length;
 
   return {
     ...base,

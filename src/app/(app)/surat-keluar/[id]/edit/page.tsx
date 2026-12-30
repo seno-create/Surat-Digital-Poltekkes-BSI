@@ -10,6 +10,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const s = await prisma.suratKeluar.findUnique({ where: { id } });
   if (!s) notFound();
+  if (s.mintaNomor) redirect(`/minta-nomor/${id}/edit`);
   if ((s.createdById !== user.id && user.role !== "ADMIN") || !["DRAFT", "REVISI"].includes(s.status)) redirect(`/surat-keluar/${id}`);
   const opsi = await opsiForm();
   return (

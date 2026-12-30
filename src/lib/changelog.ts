@@ -17,6 +17,17 @@ export type Rilis = {
 
 export const CHANGELOG: [Rilis, ...Rilis[]] = [
   {
+    versi: "1.8.0",
+    tanggal: "2026-12-30",
+    judul: "Minta nomor surat",
+    perubahan: [
+      { jenis: "baru", teks: "Menu Minta Nomor Surat untuk surat yang dibuat sendiri oleh unit. Cukup isi tanggal, tujuan, perihal, klasifikasi, dan unit, lalu nomor terbit setelah diperiksa Admin/TU." },
+      { jenis: "baru", teks: "Scan surat bertanda tangan diunggah paling lambat 3 hari kerja setelah nomor terbit. Nomor yang lewat batas ditandai." },
+      { jenis: "baru", teks: "Admin/TU bisa mengatur nomor terakhir yang sudah dipakai di buku agenda, agar nomor dari aplikasi melanjutkan urutannya." },
+      { jenis: "peningkatan", teks: "Surat yang sudah bernomor tidak bisa dihapus lagi, tetapi diberi status Batal beserta alasannya, supaya urutan nomor tetap utuh." },
+    ],
+  },
+  {
     versi: "1.7.0",
     tanggal: "2026-12-22",
     judul: "Riwayat versi aplikasi",

@@ -1,6 +1,6 @@
 import { requireUser, ROLE_LABEL } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { menungguDisposisiWhere, suratMasukScope } from "@/lib/akses";
+import { menungguDisposisiWhere, perluTindakanNomorWhere, suratMasukScope } from "@/lib/akses";
 import { MobileNav, Sidebar, type NavGroup } from "@/components/nav";
 import { NAMA_INSTANSI } from "@/lib/instansi";
 import { VERSI_APLIKASI } from "@/lib/changelog";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const menungguWhere = menungguDisposisiWhere(user);
-  const [disposisiBaru, menungguVerif, menungguDispo] = await Promise.all([
+  const [disposisiBaru, menungguVerif, menungguDispo, tindakanNomor] = await Promise.all([
     prisma.disposisi.count({ where: { kepadaId: user.id, status: "BELUM_DIBACA" } }),
     user.role === "PIMPINAN" || user.role === "KEPALA_UNIT" || user.role === "ADMIN"
       ? prisma.suratKeluar.count({
@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         })
       : Promise.resolve(0),
     menungguWhere ? prisma.suratMasuk.count({ where: { AND: [suratMasukScope(user), menungguWhere] } }) : Promise.resolve(0),
+    prisma.suratKeluar.count({ where: perluTindakanNomorWhere(user) }),
   ]);
 
   const groups: NavGroup[] = [
@@ -27,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         { href: "/surat-masuk", label: "Surat Masuk", badge: menungguDispo },
         { href: "/disposisi", label: "Disposisi Saya", badge: disposisiBaru },
         { href: "/surat-keluar", label: "Surat Keluar", badge: menungguVerif },
+        { href: "/minta-nomor", label: "Minta Nomor Surat", badge: tindakanNomor },
         { href: "/arsip", label: "Arsip" },
         { href: "/laporan", label: "Laporan" },
       ],

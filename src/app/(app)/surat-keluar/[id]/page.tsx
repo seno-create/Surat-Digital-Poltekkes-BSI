@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { suratKeluarScope } from "@/lib/akses";
@@ -8,6 +8,7 @@ import { isiTemplate } from "@/lib/template";
 import { Badge, Field, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/client";
 import { FileScanInput } from "@/components/file-scan";
+import { BatalkanNomor } from "../../minta-nomor/batalkan";
 import { hapusSuratKeluar, kirimSuratKeluar, verifikasiSuratKeluar } from "../actions";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
@@ -22,12 +23,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     },
   });
   if (!s) notFound();
+  if (s.mintaNomor) redirect(`/minta-nomor/${s.id}`);
 
   const pemilik = s.createdById === user.id || user.role === "ADMIN";
   const bisaEdit = pemilik && ["DRAFT", "REVISI"].includes(s.status);
   const bisaVerif = s.status === "MENUNGGU_VERIFIKASI" && (s.verifikatorId === user.id || user.role === "PIMPINAN");
   const bisaKirim = pemilik && ["DISETUJUI", "TERKIRIM"].includes(s.status);
-  const bisaHapus = user.role === "ADMIN" || (s.createdById === user.id && ["DRAFT", "REVISI", "DITOLAK"].includes(s.status));
+  const bisaHapus = !s.nomorSurat && (user.role === "ADMIN" || (s.createdById === user.id && ["DRAFT", "REVISI", "DITOLAK"].includes(s.status)));
+  const bisaBatal = user.role === "ADMIN" && ["DISETUJUI", "TERKIRIM"].includes(s.status);
 
   return (
     <>
@@ -113,6 +116,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               </div>
             ) : <p className="text-sm text-slate-500">Belum ada file.</p>}
           </div>
+          {bisaBatal && <BatalkanNomor id={s.id} />}
           <div className="card">
             <h2 className="mb-3 font-semibold">Tracking</h2>
             <ol className="space-y-3 border-l-2 border-brand-100 pl-4 text-sm">

@@ -56,7 +56,7 @@ export async function simpanSuratKeluar(_: FormState, fd: FormData): Promise<For
   let suratId: string;
   if (id) {
     const lama = await prisma.suratKeluar.findUnique({ where: { id } });
-    if (!lama) return { error: "Surat tidak ditemukan." };
+    if (!lama || lama.mintaNomor) return { error: "Surat tidak ditemukan." };
     if (lama.createdById !== user.id && user.role !== "ADMIN") return { error: "Hanya pembuat surat yang dapat mengubah." };
     if (!["DRAFT", "REVISI"].includes(lama.status)) return { error: "Surat yang sudah diajukan/disetujui tidak dapat diubah." };
     await prisma.suratKeluar.update({ where: { id }, data: { ...d, status } });
@@ -149,11 +149,12 @@ export async function hapusSuratKeluar(fd: FormData) {
   const user = await requireUser();
   const id = str(fd.get("id"));
   const s = await prisma.suratKeluar.findUnique({ where: { id } });
-  if (!s) return;
+  // Surat yang sudah bernomor tidak dihapus agar urutan nomor tetap utuh (pakai Batalkan Nomor)
+  if (!s || s.nomorSurat) return;
   const boleh = user.role === "ADMIN" || (s.createdById === user.id && ["DRAFT", "REVISI", "DITOLAK"].includes(s.status));
   if (!boleh) return;
   await prisma.suratKeluar.delete({ where: { id } });
   await audit(user.id, "DELETE", "SuratKeluar", id, { perihal: s.perihal, nomorSurat: s.nomorSurat });
   revalidatePath("/surat-keluar");
-  redirect("/surat-keluar");
+  redirect(s.mintaNomor ? "/minta-nomor" : "/surat-keluar");
 }

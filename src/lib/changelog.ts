@@ -17,6 +17,15 @@ export type Rilis = {
 
 export const CHANGELOG: [Rilis, ...Rilis[]] = [
   {
+    versi: "1.9.0",
+    tanggal: "2026-12-30",
+    judul: "Kop surat resmi di surat keluar",
+    perubahan: [
+      { jenis: "baru", teks: "Cetak surat keluar memakai kop resmi: kepala surat, watermark bunga, dan daftar program studi di kaki surat." },
+      { jenis: "peningkatan", teks: "Surat lebih dari satu halaman tercetak rapi, dengan watermark dan kaki surat di setiap halaman." },
+    ],
+  },
+  {
     versi: "1.8.0",
     tanggal: "2026-12-30",
     judul: "Minta nomor surat",

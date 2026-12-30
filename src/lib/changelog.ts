@@ -17,6 +17,14 @@ export type Rilis = {
 
 export const CHANGELOG: [Rilis, ...Rilis[]] = [
   {
+    versi: "1.10.1",
+    tanggal: "2026-12-30",
+    judul: "Kabari Admin/TU lewat WhatsApp",
+    perubahan: [
+      { jenis: "peningkatan", teks: "Setelah permintaan nomor surat dikirim, unit langsung diajak mengabari Admin/TU lewat WhatsApp dengan pesan yang sudah terisi." },
+    ],
+  },
+  {
     versi: "1.10.0",
     tanggal: "2026-12-30",
     judul: "Susunan nomor dan jenis surat kampus",

@@ -13,13 +13,15 @@ import { arsipkan, periksaPermintaan } from "../actions";
 import { BatalkanNomor } from "../batalkan";
 import { bisaArsipkan, lewatBatas, opsiNomor } from "../data";
 import { PilihNomor } from "../form";
+import { KabariAdmin } from "../kabari";
 import { SalinNomor } from "../salin";
 
 const LANGKAH = ["Diminta", "Nomor terbit", "Diarsipkan"];
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kabari?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
+  const { kabari } = await searchParams;
   const s = await prisma.suratKeluar.findFirst({
     where: { AND: [{ id }, suratKeluarScope(user)] },
     include: { jenisSurat: true, klasifikasi: true, unit: true, createdBy: true, logs: { include: { user: true }, orderBy: { createdAt: "asc" } } },
@@ -37,10 +39,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const opsi = bisaPeriksa ? await opsiNomor() : null;
   const url = `${await baseUrl()}/minta-nomor/${s.id}`;
   const ringkas = { tujuan: s.tujuan, perihal: s.perihal, unit: s.unit.nama, tanggal: s.tanggalSurat };
+  const waAdmin = waLink(ADMIN_TU_WA, pesanMintaNomor({ dari: user.name, surat: { ...ringkas, jenis: s.jenisSurat?.nama ?? "-" }, url }));
   const tahap = belumTerbit ? 1 : s.status === "NOMOR_TERBIT" ? 2 : 3;
 
   return (
     <>
+      {kabari && !admin && s.status === "MENUNGGU_NOMOR" && <KabariAdmin nama={ADMIN_TU_NAMA.split(",")[0]} href={waAdmin} />}
       <PageHeader title="Permintaan Nomor Surat">
         {(s.status === "MENUNGGU_NOMOR" ? pemilik || admin : s.status === "REVISI" && admin && !pemilik) && <Link href={`/minta-nomor/${s.id}/edit`} className="btn-secondary">{s.status === "REVISI" ? "Perbaiki" : "Ubah"}</Link>}
       </PageHeader>
@@ -88,11 +92,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           )}
 
           {s.status === "MENUNGGU_NOMOR" && !admin && (
-            <section className="card">
+            <section className="card !border-emerald-300 !bg-emerald-50/80">
               <h2 className="font-semibold text-slate-800">Menunggu diperiksa Admin/TU</h2>
-              <p className="mt-1 text-sm text-slate-600">Nomor akan tampil di halaman ini setelah terbit.</p>
+              <p className="mt-1 text-sm text-slate-600">Belum mengabari Admin/TU? Kirim lewat WhatsApp supaya cepat diperiksa. Nomor akan tampil di halaman ini setelah terbit.</p>
               <div className="actions mt-3">
-                <WaButton href={waLink(ADMIN_TU_WA, pesanMintaNomor({ dari: user.name, surat: ringkas, url }))}>Kabari {ADMIN_TU_NAMA.split(",")[0]}</WaButton>
+                <WaButton href={waAdmin}>Kabari lewat WhatsApp</WaButton>
               </div>
             </section>
           )}

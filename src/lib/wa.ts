@@ -138,11 +138,12 @@ export function pesanYayasan(p: { dari: string; surat: SuratRingkas; untuk: stri
 type NomorRingkas = { tujuan: string; perihal: string; unit: string };
 
 /** Dari unit ke TU: ada permintaan nomor yang perlu diperiksa. */
-export function pesanMintaNomor(p: { dari: string; surat: NomorRingkas & { tanggal: Date | null }; url: string }) {
+export function pesanMintaNomor(p: { dari: string; surat: NomorRingkas & { tanggal: Date | null; jenis: string }; url: string }) {
   return [
     `*PERMINTAAN NOMOR SURAT*`,
     `Yth. ${ADMIN_TU_NAMA}`,
     ``,
+    `Jenis   : ${p.surat.jenis}`,
     `Tanggal : ${tgl(p.surat.tanggal)}`,
     `Tujuan  : ${p.surat.tujuan}`,
     `Perihal : *${p.surat.perihal}*`,

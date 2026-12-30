@@ -62,7 +62,7 @@ export async function simpanPermintaan(_: FormState, fd: FormData): Promise<Form
     await audit(user.id, "MINTA_NOMOR", "SuratKeluar", s.id, { perihal: d.perihal });
   }
   segarkan(suratId!);
-  redirect(`/minta-nomor/${suratId}`);
+  redirect(`/minta-nomor/${suratId}${user.role === "ADMIN" ? "" : "?kabari=1"}`);
 }
 
 /** Admin/TU: terbitkan nomor atau kembalikan ke peminta. */

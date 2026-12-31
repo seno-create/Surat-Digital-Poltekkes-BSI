@@ -2,7 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { useFormStatus } from "react-dom";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { WaButton } from "./ui";
 
@@ -81,9 +81,22 @@ export function ActionForm({
 }) {
   // Bila request gagal (mis. file terlalu besar ditolak server, atau koneksi putus),
   // tampilkan pesan di form alih-alih membuat seluruh halaman "Application error".
+  // React mengosongkan form setiap action selesai; bila hasilnya error, isian dipertahankan.
+  // Listener dipasang langsung ke DOM karena React tidak memanggil onReset untuk reset otomatis ini.
+  const gagal = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const form = formRef.current;
+    const tahan = (e: Event) => gagal.current && e.preventDefault();
+    form?.addEventListener("reset", tahan);
+    return () => form?.removeEventListener("reset", tahan);
+  }, []);
   const [state, formAction] = useActionState(async (prev: FormState, fd: FormData): Promise<FormState> => {
+    gagal.current = true;
     try {
-      return await action(prev, fd);
+      const hasil = await action(prev, fd);
+      gagal.current = !!hasil?.error;
+      return hasil;
     } catch (e) {
       unstable_rethrow(e); // redirect/notFound dari server tetap diteruskan
       console.error(e);
@@ -94,7 +107,7 @@ export function ActionForm({
     }
   }, undefined);
   return (
-    <form action={formAction} className={className}>
+    <form action={formAction} className={className} ref={formRef}>
       {state?.error && (
         <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</div>
       )}

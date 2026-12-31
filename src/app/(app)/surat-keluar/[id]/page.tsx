@@ -9,12 +9,15 @@ import { Badge, Field, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/client";
 import { FileScanInput } from "@/components/file-scan";
 import { BatalkanNomor } from "../../minta-nomor/batalkan";
+import { bisaDiperbaiki } from "../data";
+import { baseUrl } from "@/lib/url";
+import { SudahDiperbaiki } from "./perbaiki/sudah";
 import { hapusSuratKeluar, kirimSuratKeluar, verifikasiSuratKeluar } from "../actions";
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ msg?: string; diperbaiki?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const { msg } = await searchParams;
+  const { msg, diperbaiki } = await searchParams;
   const s = await prisma.suratKeluar.findFirst({
     where: { id, ...suratKeluarScope(user) },
     include: {
@@ -37,6 +40,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <PageHeader title={s.nomorSurat ? `Surat Keluar ${s.nomorSurat}` : "Surat Keluar (belum bernomor)"}>
         <Link href={`/surat-keluar/${s.id}/cetak`} target="_blank" className="btn-secondary">Pratinjau / Cetak</Link>
+        {bisaDiperbaiki(user, s) && <Link href={`/surat-keluar/${s.id}/perbaiki`} className="btn-secondary">Perbaiki</Link>}
         {bisaEdit && <Link href={`/surat-keluar/${s.id}/edit`} className="btn-secondary">Edit</Link>}
         {bisaHapus && (
           <form action={hapusSuratKeluar}>
@@ -46,6 +50,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         )}
       </PageHeader>
 
+      {diperbaiki && <SudahDiperbaiki user={user} s={s} url={`${await baseUrl()}/surat-keluar/${s.id}`} />}
       {msg && <div className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{msg}</div>}
 
       <div className="grid gap-5 lg:grid-cols-3">

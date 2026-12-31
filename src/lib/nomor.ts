@@ -27,13 +27,13 @@ export function formatNomorSurat(opts: {
   jenis: string;
   tanggal: Date;
 }) {
-  const bulan = opts.tanggal.getMonth();
+  const bulan = opts.tanggal.getUTCMonth();
   return FORMAT_NOMOR_SURAT
     .replace("{urut}", String(opts.urut).padStart(3, "0"))
     .replace("{jenis}", opts.jenis)
     .replace("{bulan_romawi}", ROMAWI[bulan])
     .replace("{bulan}", String(bulan + 1).padStart(2, "0"))
-    .replace("{tahun}", String(opts.tanggal.getFullYear()));
+    .replace("{tahun}", String(opts.tanggal.getUTCFullYear()));
 }
 
 /** Status surat keluar yang nomornya sudah terbit dan berlaku (tidak termasuk BATAL). */
@@ -50,4 +50,14 @@ export function tambahHariKerja(d: Date, n: number) {
     if (x.getUTCDay() !== 0 && x.getUTCDay() !== 6) n--;
   }
   return x;
+}
+
+/**
+ * Nilai penghitung satu tahun setelah sebuah surat berganti nomor urut.
+ * - Bila nomor yang dilepas adalah nomor terakhir, nomor itu bisa dipakai lagi (turun satu).
+ * - Penghitung tidak pernah di bawah nomor yang baru dipakai, sehingga nomor berikutnya tidak kembar.
+ */
+export function penghitungSetelah(nilai: number, dilepas: number | null, dipakai: number | null) {
+  const n = dilepas !== null && dilepas === nilai && dilepas !== dipakai ? nilai - 1 : nilai;
+  return Math.max(n, dipakai ?? 0);
 }

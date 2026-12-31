@@ -141,6 +141,14 @@ export async function trashOnDrive(fileId: string) {
   await drive.files.update({ fileId, requestBody: { trashed: true }, supportsAllDrives: true });
 }
 
+/** Samakan nama file arsip setelah nomor surat diperbaiki (ekstensi tetap). */
+export async function gantiNamaDiDrive(fileId: string, namaLama: string, namaFile: string) {
+  const ext = namaLama.match(/\.[A-Za-z0-9]{1,5}$/)?.[0] ?? "";
+  const name = `${namaFile}${ext}`.replace(/[\\/:*?"<>|]/g, "-");
+  await getDrive().files.update({ fileId, requestBody: { name }, supportsAllDrives: true });
+  return name;
+}
+
 /** Tes koneksi: dipakai halaman Pengaturan. */
 export async function testDrive() {
   const drive = getDrive();

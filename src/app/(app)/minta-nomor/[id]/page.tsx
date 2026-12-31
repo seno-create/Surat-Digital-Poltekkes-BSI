@@ -14,14 +14,16 @@ import { BatalkanNomor } from "../batalkan";
 import { bisaArsipkan, lewatBatas, opsiNomor } from "../data";
 import { PilihNomor } from "../form";
 import { KabariAdmin } from "../kabari";
+import { bisaDiperbaiki } from "../../surat-keluar/data";
+import { SudahDiperbaiki } from "../../surat-keluar/[id]/perbaiki/sudah";
 import { SalinNomor } from "../salin";
 
 const LANGKAH = ["Diminta", "Nomor terbit", "Diarsipkan"];
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kabari?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kabari?: string; diperbaiki?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const { kabari } = await searchParams;
+  const { kabari, diperbaiki } = await searchParams;
   const s = await prisma.suratKeluar.findFirst({
     where: { AND: [{ id }, suratKeluarScope(user)] },
     include: { jenisSurat: true, klasifikasi: true, unit: true, createdBy: true, logs: { include: { user: true }, orderBy: { createdAt: "asc" } } },
@@ -47,7 +49,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {kabari && !admin && s.status === "MENUNGGU_NOMOR" && <KabariAdmin nama={ADMIN_TU_NAMA.split(",")[0]} href={waAdmin} />}
       <PageHeader title="Permintaan Nomor Surat">
         {(s.status === "MENUNGGU_NOMOR" ? pemilik || admin : s.status === "REVISI" && admin && !pemilik) && <Link href={`/minta-nomor/${s.id}/edit`} className="btn-secondary">{s.status === "REVISI" ? "Perbaiki" : "Ubah"}</Link>}
+        {bisaDiperbaiki(user, s) && <Link href={`/surat-keluar/${s.id}/perbaiki`} className="btn-secondary">Perbaiki nomor atau data</Link>}
       </PageHeader>
+
+      {diperbaiki && <SudahDiperbaiki user={user} s={s} url={url} />}
 
       {s.status !== "BATAL" && (
         <ol className="mb-4 grid grid-cols-3 gap-2 text-xs sm:text-sm">
@@ -66,7 +71,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               {s.status !== "BATAL" && (
                 <div className="actions mt-3">
                   <SalinNomor nomor={s.nomorSurat} />
-                  {admin && !pemilik && s.status === "NOMOR_TERBIT" && (
+                  {admin && !pemilik && !diperbaiki && s.status === "NOMOR_TERBIT" && (
                     <WaButton adaNomor={!!normalisasiNomor(s.createdBy.noHp)} href={waLink(s.createdBy.noHp, pesanNomorTerbit({ kepada: s.createdBy.nama, dari: user.name, nomor: s.nomorSurat, batas: s.batasArsip, surat: ringkas, url }))}>
                       Kabari peminta
                     </WaButton>

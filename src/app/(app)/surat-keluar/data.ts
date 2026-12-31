@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { ROLE_LABEL } from "@/lib/auth";
+import type { SuratKeluar } from "@prisma/client";
+import { ROLE_LABEL, type SessionUser } from "@/lib/auth";
+import { STATUS_TERBIT } from "@/lib/nomor";
 
 export async function opsiForm() {
   const [jenis, klasifikasi, unit, verifikator, template] = await Promise.all([
@@ -20,4 +22,12 @@ export async function opsiForm() {
     verifikator: verifikator.map((v) => ({ id: v.id, label: `${v.nama} (${v.jabatan?.nama ?? ROLE_LABEL[v.role]})` })),
     template: template.map((t) => ({ id: t.id, nama: t.nama, isi: t.isi })),
   };
+}
+
+/**
+ * Admin/TU boleh memperbaiki surat yang sudah diajukan atau sudah bernomor.
+ * Sebelum itu dipakai halaman edit biasa; surat BATAL/DITOLAK tidak diubah.
+ */
+export function bisaDiperbaiki(user: SessionUser, s: Pick<SuratKeluar, "status">) {
+  return user.role === "ADMIN" && (s.status === "MENUNGGU_VERIFIKASI" || STATUS_TERBIT.includes(s.status));
 }

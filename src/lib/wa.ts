@@ -170,3 +170,21 @@ export function pesanNomorTerbit(p: { kepada: string; dari: string; nomor: strin
     `Dari: ${p.dari}`,
   ].join("\n");
 }
+
+/** Dari Admin/TU ke pembuat surat: nomor atau data suratnya diperbaiki. */
+export function pesanSuratDiperbaiki(p: { kepada: string; dari: string; nomor: string | null; surat: NomorRingkas; catatan: string; url: string }) {
+  return [
+    `*DATA SURAT KELUAR DIPERBAIKI*`,
+    `Yth. ${p.kepada}`,
+    ``,
+    ...(p.nomor ? [`Nomor yang berlaku: *${p.nomor}*`] : []),
+    `Tujuan  : ${p.surat.tujuan}`,
+    `Perihal : ${p.surat.perihal}`,
+    ``,
+    p.catatan,
+    ``,
+    `Mohon sesuaikan surat Anda. Detail: ${p.url}`,
+    ``,
+    `Dari: ${p.dari}`,
+  ].join("\n");
+}

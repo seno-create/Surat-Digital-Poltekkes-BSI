@@ -167,6 +167,7 @@ Nomor versi dan daftar perubahan ada di `src/lib/changelog.ts`, tampil di menu *
 
 - **Batas ukuran unggahan**: Vercel membatasi body request ±4,5 MB, jadi unggahan dibatasi 4 MB (PDF/JPG/PNG/WEBP). Scan surat biasanya cukup dengan resolusi 150–200 dpi. Untuk file lebih besar perlu unggahan langsung ke Drive (resumable upload), bisa ditambahkan kemudian.
 - **Susunan nomor surat keluar** tetap di `src/lib/nomor.ts`: `001/SK/POL-BSI/XI/2026` (nomor/kode jenis surat/POL-BSI/bulan romawi/tahun).
+- **Perbaikan oleh Admin/TU**: surat keluar yang sudah diajukan atau bernomor bisa diperbaiki di `/surat-keluar/<id>/perbaiki` (nomor urut, jenis, tanggal, tujuan, perihal, unit, dan isi untuk surat yang dibuat di aplikasi) dengan alasan yang tercatat di riwayat. Nomor kembar ditolak dan penghitung menyesuaikan (`penghitungSetelah` di `src/lib/nomor.ts`).
 - **Penomoran** memakai tabel `Counter` dengan operasi atomik (`INSERT ... ON CONFLICT DO UPDATE`), jadi aman dari nomor ganda walau beberapa orang menyimpan bersamaan. Nomor agenda direset per tahun (`SM-2026`), nomor surat keluar juga per tahun (`SK-2026`).
 - **Zona waktu**: tanggal default memakai Asia/Jakarta.
 - Struktur kode:

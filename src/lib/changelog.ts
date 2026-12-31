@@ -17,6 +17,16 @@ export type Rilis = {
 
 export const CHANGELOG: [Rilis, ...Rilis[]] = [
   {
+    versi: "1.11.0",
+    tanggal: "2026-12-31",
+    judul: "Perbaiki nomor dan data surat keluar",
+    perubahan: [
+      { jenis: "baru", teks: "Admin/TU bisa memperbaiki nomor dan data surat keluar yang sudah diajukan atau sudah bernomor. Alasan dan perubahannya tercatat di riwayat surat." },
+      { jenis: "baru", teks: "Nomor yang sudah dipakai surat lain ditolak, dan nomor berikutnya menyesuaikan otomatis." },
+      { jenis: "perbaikan", teks: "Isian formulir tidak lagi hilang saat penyimpanan ditolak karena ada data yang salah." },
+    ],
+  },
+  {
     versi: "1.10.1",
     tanggal: "2026-12-30",
     judul: "Kabari Admin/TU lewat WhatsApp",
